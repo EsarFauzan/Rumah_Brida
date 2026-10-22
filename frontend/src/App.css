@@ -1530,8 +1530,14 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
    logo DI ATASNYA dan tile navigasi di bawahnya. Ini arah referensi
    `brida.jatengprov.go.id`: poster datar di atas video, bukan kartu melayang.
 
-   Putih netral `rgba(255, 255, 255, .82)` — bukan kertas ivory `251, 249, 244`.
+   Putih netral `rgba(255, 255, 255, .62)` — bukan kertas ivory `251, 249, 244`.
    Warna hangat itulah yang membuat panel lama terbaca krem, bukan putih.
+
+   Alpha .62 dipilih supaya gedung DI BELAKANG band benar-benar terbaca —
+   pilar, kaca, dan tanaman menembus panel persis seperti referensi. Versi .82
+   sebelumnya terlalu pekat: pada frame video mana pun band-nya jadi bidang
+   putih mati (deviasi standar luminans cuma 0.05, energi tepi 0.001), jadi
+   fotonya hilang dan panelnya kembali terbaca sebagai kartu modal.
 
    `backdrop-filter` WAJIB dipertahankan di sini, walau arah Jateng terlihat
    seperti band putih polos. Video sambutan memuat tulisan "Badan Riset Dan
@@ -1539,12 +1545,18 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
    belakang judul. Alpha saja tidak pernah cukup: pada .90, .94, bahkan .96
    tulisan itu masih terbaca sebagai hantu yang beradu dengan kicker, karena teks
    putih video tetap terang sementara sekitarnya ikut diputihkan. Hanya blur yang
-   menghancurkan bentuk hurufnya. Dengan `blur(16px)` di .82 bagian dalam band
+   menghancurkan bentuk hurufnya. Dengan `blur(12px)` di .62 bagian dalam band
    bersih total, dan sisa tulisan hanya terlihat di luar band — yang justru wajar.
 
-   Alpha .82 dipilih, bukan lebih tinggi, karena itu juga alpha tile. Band dan
-   tile jadi satu keluarga permukaan dengan kepadatan sama; pada .68 band lebih
-   tipis dari tile dan hierarkinya terbalik.
+   Blur 12px, bukan 16px: pada .62 detail gedung yang mau ditampilkan justru
+   ikut hilang kalau blur terlalu lebar. 12px masih cukup menghancurkan bentuk
+   huruf caption (piksel >245 di dalam band: 0 pada semua frame yang dipindai),
+   sekaligus menyisakan siluet pilar dan kaca.
+
+   Alpha .62 diukur, bukan dikira-kira. Pada frame terburuk (t=4.5, luminans
+   puncak frame 226.9 dari 255) judul `#0f172a` masih 7.55:1 dan kicker
+   `#0b2347` 6.60:1 — lolos WCAG AA (4.5:1) dengan sisa ruang. Batas bawah yang
+   aman adalah .55 (6.63:1); di bawah itu kicker mulai mendekati ambang.
 
    `border-radius: 0` dan tanpa `box-shadow`: referensinya memang siku tajam
    tanpa bayangan, dan itulah yang membuat permukaannya terbaca sebagai bidang
@@ -1558,8 +1570,8 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .intro-gate-headline {
   padding: 18px clamp(24px, 4vw, 56px) 20px;
   border-radius: 0;
-  background: rgba(255, 255, 255, .82);
-  backdrop-filter: blur(16px) saturate(1.15);
+  background: rgba(255, 255, 255, .62);
+  backdrop-filter: blur(12px) saturate(1.1);
   max-width: 860px;
   width: 100%;
   text-align: center;
@@ -1610,7 +1622,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; min-height: 118px; padding: 18px 10px;
   border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px;
-  background: rgba(255, 255, 255, .82); color: #0b2347;
+  background: rgba(255, 255, 255, .62); color: #0b2347;
   backdrop-filter: blur(12px) saturate(1.1);
   text-decoration: none; text-align: center; position: relative;
   transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;

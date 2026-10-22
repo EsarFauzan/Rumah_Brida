@@ -105,7 +105,7 @@ test('foto gedung BRIDA menjadi latar cadangan di mobile, reduced-motion, dan sa
 
 test('logo lockup BRIDA duduk di atas band, bukan di dalamnya', () => {
   // Varian wordmark navy (logo-fix.webp) tetap dipakai: putihnya terbaca di atas
-  // video karena band .82 di belakangnya memutihkan frame. Varian putih hilang.
+  // video karena band di belakangnya memutihkan frame. Varian putih hilang.
   assert.match(gate, /import logoRumahBrida from '\.\.\/assets\/image\/logo-fix\.webp'/)
   assert.match(gate, /<img className="intro-gate-logo"/)
   assert.doesNotMatch(gate, /from '\.\.\/assets\/image\/logo-fix-dark\.png'/)
@@ -203,7 +203,7 @@ test('tile navigasi: satu baris 6 kolom, lalu 3 dan 2 kolom di layar sempit', ()
   assert.match(css, /\.intro-gate-nav \{[\s\S]{0,200}grid-template-columns: repeat\(6, minmax\(0, 1fr\)\)/)
   // Tile putih susu dengan teks navy, seperti referensi. Kaca gelap berlabel
   // putih membuat label tak terbaca di atas bagian video yang terang.
-  assert.match(css, /\.intro-gate-card \{[\s\S]{0,300}background: rgba\(255, 255, 255, \.82\)/)
+  assert.match(css, /\.intro-gate-card \{[\s\S]{0,300}background: rgba\(255, 255, 255, \.62\)/)
   assert.match(css, /\.intro-gate-card \{[\s\S]{0,300}flex-direction: column/)
   assert.match(css, /\.intro-gate-card-label \{[\s\S]{0,220}color: #0b2347;/)
   // Tile setara: tidak ada lagi tile "utama" navy solid. Di referensi keenam
@@ -221,7 +221,7 @@ test('tile navigasi: satu baris 6 kolom, lalu 3 dan 2 kolom di layar sempit', ()
   // Tengah" tepat di belakang judul, dan alpha saja tidak pernah cukup: .90,
   // .94, dan .96 sudah diuji satu per satu lewat screenshot, tulisan itu tetap
   // menembus. Hanya blur yang menghancurkan bentuk hurufnya. Jangan lepas lagi.
-  assert.match(css, /\.intro-gate-headline \{[\s\S]{0,400}backdrop-filter: blur\(16px\)/)
+  assert.match(css, /\.intro-gate-headline \{[\s\S]{0,400}backdrop-filter: blur\(12px\)/)
   // Lebar band dan lebar kolom teks dipisah: band 860px, judul dibatasi.
   // Batas `px` saja tidak cukup: `clamp()` mengecilkan font mengikuti lebar
   // layar, jadi pada 768 judul muat satu baris penuh dan band terbaca sebagai
@@ -249,15 +249,20 @@ test('konten sambutan mengapung di atas video, tanpa plat selebar layar', () => 
   assert.match(welcome, /padding: 0;/)
   // Band putih, bukan kertas ivory `251, 249, 244` yang terbaca krem.
   //
-  // Alpha .82 — sama dengan alpha tile, supaya band dan tile satu keluarga
-  // permukaan. Batas bawah .78: di bawah itu band mulai lebih tipis dari tile
-  // dan hierarkinya terbalik. Batas atas .90: lebih pekat dari itu video jadi
-  // kertas mati dan blur tidak lagi punya tekstur untuk dihaluskan.
-  assert.match(css, /\.intro-gate-headline \{[\s\S]{0,400}background: rgba\(255, 255, 255, \.82\);/)
+  // Alpha .62 — sama dengan alpha tile, supaya band dan tile satu keluarga
+  // permukaan. Batas atas .72: di atas itu gedung di belakang band hilang dan
+  // panel kembali terbaca sebagai kartu modal, bukan bidang tembus pandang
+  // seperti referensi. Batas bawah .55: di bawah itu kicker navy mulai
+  // mendekati ambang WCAG AA pada frame video paling terang.
+  assert.match(css, /\.intro-gate-headline \{[\s\S]{0,400}background: rgba\(255, 255, 255, \.62\);/)
   assert.doesNotMatch(css, /\.intro-gate-headline \{[^}]*rgba\(251, 249, 244/)
   const bandAlpha = Number(css.match(/\.intro-gate-headline \{[^}]*rgba\(255, 255, 255, \.(\d+)\)/)[1]) / 100
-  assert.ok(bandAlpha >= 0.78, `alpha band terlalu rendah, band jadi lebih tipis dari tile: ${bandAlpha}`)
-  assert.ok(bandAlpha <= 0.90, `alpha band terlalu pekat, video jadi kertas mati: ${bandAlpha}`)
+  assert.ok(bandAlpha >= 0.55, `alpha band terlalu rendah, kontras judul tidak lagi aman: ${bandAlpha}`)
+  assert.ok(bandAlpha <= 0.72, `alpha band terlalu pekat, gedung di belakang band jadi tak terlihat: ${bandAlpha}`)
+  // Band dan tile wajib sedekat mungkin: dua permukaan dengan kepadatan berbeda
+  // membuat hierarkinya terbalik.
+  const cardAlpha = Number(css.match(/\.intro-gate-card \{[^}]*background: rgba\(255, 255, 255, \.(\d+)\)/)[1]) / 100
+  assert.equal(cardAlpha, bandAlpha, `alpha tile (${cardAlpha}) harus sama dengan alpha band (${bandAlpha})`)
   assert.match(css, /\.intro-gate-title \{[\s\S]{0,300}color: #0f172a;/)
   // Kicker digelapkan dari emas `#805d08` ke navy: emas hanya 3.6:1 di atas
   // komposit band .68, gagal AA.
