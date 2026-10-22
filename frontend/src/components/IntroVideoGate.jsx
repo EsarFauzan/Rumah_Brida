@@ -230,10 +230,16 @@ function IntroVideoGate({ onEnter }) {
       )}
 
       <div className="intro-gate-welcome">
-        {/* Logo duduk DI LUAR band, langsung di atas video — seperti referensi
-            Jateng, di mana lockup identitas mengambang di atas panel teks, bukan
-            ikut masuk ke dalamnya. */}
-        <img className="intro-gate-logo" src={logoRumahBrida} alt="BRIDA Provinsi Sulawesi Tengah" />
+        {/* Lockup identitas duduk di LUAR band, langsung di atas video: crest
+            berbentuk siluet rumah (atap + badan menyatu dalam satu `clip-path`)
+            yang tepi bawahnya menempel rata dengan tepi atas band, sehingga
+            crest dan band terbaca sebagai satu bentuk — rumah di atas tanah,
+            bukan dua kotak bertumpuk. Logo navy duduk di dalam badan rumah.
+            Tetap SEBELUM `.intro-gate-headline`; invariant lamanya tidak
+            berubah, hanya bingkainya yang kini berupa atap. */}
+        <div className="intro-gate-crest">
+          <img className="intro-gate-logo" src={logoRumahBrida} alt="BRIDA Provinsi Sulawesi Tengah" />
+        </div>
         <div className="intro-gate-headline">
           <p className="intro-gate-kicker">Selamat Datang</p>
           <h1 className="intro-gate-title">BRIDA Provinsi Sulawesi Tengah</h1>

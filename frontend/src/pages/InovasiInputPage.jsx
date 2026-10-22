@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Hash, CalendarDays, Building2, AlignLeft as IconTitle, UserRound as IconUser, Layers as IconLayers, Building as IconBuilding, ChevronDown as IconChevron, Check as IconCheck, FileText as IconFile, LockKeyhole as LockIcon, ArrowRight as ArrowRightIcon, ArrowLeft as ArrowLeftIcon } from 'lucide-react'
-import ServicePageHeader from '../components/ServicePageHeader'
+import { Hash, CalendarDays, Building2, AlignLeft as IconTitle, UserRound as IconUser, Layers as IconLayers, Building as IconBuilding, ChevronDown as IconChevron, ChevronRight, Check as IconCheck, FileText as IconFile, LockKeyhole as LockIcon, ArrowRight as ArrowRightIcon, ArrowLeft as ArrowLeftIcon, Lightbulb as InovasiIcon } from 'lucide-react'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 import FieldRequirement from '../components/FieldRequirement'
 import PdfUploadField from '../components/PdfUploadField'
 import SubmissionReview from '../components/SubmissionReview'
@@ -275,7 +276,13 @@ function InnovationForm({ innovationId }) {
 
   if (isLoadingRecord) {
     return (
-      <section className="research-page">
+      <section
+        className="research-page tenun-bg"
+        style={{
+          '--tenun-light': `url(${tenunSultengLight})`,
+          '--tenun-dark': `url(${tenunSultengDark})`,
+        }}
+      >
         <div className="research-form-card">
           <div className="form-loading">Memuat data inovasi...</div>
         </div>
@@ -287,8 +294,13 @@ function InnovationForm({ innovationId }) {
   const isLastStep = stepIndex === SECTIONS.length - 1
 
   return (
-    <section className="inovasi-page research-page inovasi-wizard-page">
-      <ServicePageHeader section="Inovasi" title={isEditMode ? 'Edit Inovasi' : 'Input Inovasi'} description="Catat gagasan dan perkembangan inovasi daerah Anda dalam empat tahap: Informasi Utama, Bentuk Inovasi, Timeline, dan Berkas Pendukung." />
+    <section
+      className="inovasi-page research-page inovasi-wizard-page tenun-bg"
+      style={{
+        '--tenun-light': `url(${tenunSultengLight})`,
+        '--tenun-dark': `url(${tenunSultengDark})`,
+      }}
+    >
       <div className="inovasi-wizard research-form-card" ref={formMainRef}>
         {completion ? (
           <div className="inovasi-completion form-feedback success" role="status">
@@ -302,31 +314,44 @@ function InnovationForm({ innovationId }) {
           </div>
         ) : (
           <>
-            <nav className="wiz-steps-wrap" aria-label="Tahapan pengisian">
-              <ol className="wiz-steps">
-                {SECTIONS.map((section, index) => {
-                  const done = isSectionDone(section.fields)
-                  const isActive = index === stepIndex
-                  return (
-                    <li key={section.id} className={`wiz-step${isActive ? ' is-active' : ''}${done ? ' is-done' : ''}`}>
-                      <button type="button" onClick={() => goToStep(index)} aria-current={isActive ? 'step' : undefined} aria-label={`Tahap ${index + 1}: ${section.title}`}>
-                        <span className="wiz-step-dot">{done && !isActive ? <IconCheck size={14} aria-hidden="true" /> : index + 1}</span>
-                        <span className="wiz-step-label">{section.title}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
-              <div className="wiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent} aria-label="Kelengkapan data wajib">
-                <span className="wiz-progress-fill" style={{ width: `${progressPercent}%` }} />
-              </div>
-              <p className="wiz-progress-note">Tahap {stepIndex + 1} dari {SECTIONS.length} — {completedRequiredCount} dari {innovationRequiredFields.length} data wajib terisi</p>
-            </nav>
+            <div className="wiz-head">
+              <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Beranda</a>
+                <ChevronRight size={13} aria-hidden="true" />
+                <span>Inovasi</span>
+              </nav>
+              <p className="wiz-kicker">
+                <InovasiIcon size={14} strokeWidth={2} aria-hidden="true" />
+                <span>Input Inovasi</span>
+              </p>
+              <h1>{isEditMode ? 'Edit Inovasi' : 'Input Inovasi'}</h1>
+            </div>
+            <div className="wiz-card">
+              <nav className="wiz-steps-wrap" aria-label="Tahapan pengisian">
+                <ol className="wiz-steps">
+                  {SECTIONS.map((section, index) => {
+                    const done = isSectionDone(section.fields)
+                    const isActive = index === stepIndex
+                    return (
+                      <li key={section.id} className={`wiz-step${isActive ? ' is-active' : ''}${done ? ' is-done' : ''}`}>
+                        <button type="button" onClick={() => goToStep(index)} aria-current={isActive ? 'step' : undefined} aria-label={`Tahap ${index + 1}: ${section.title}`}>
+                          <span className="wiz-step-dot">{done && !isActive ? <IconCheck size={14} aria-hidden="true" /> : index + 1}</span>
+                          <span className="wiz-step-label">{section.title}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <div className="wiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent} aria-label="Kelengkapan data wajib">
+                  <span className="wiz-progress-fill" style={{ width: `${progressPercent}%` }} />
+                </div>
+                <p className="wiz-progress-note">Tahap {stepIndex + 1} dari {SECTIONS.length} — {completedRequiredCount} dari {innovationRequiredFields.length} data wajib terisi</p>
+              </nav>
 
-            {feedback && <div className={`form-feedback wiz-feedback ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>{feedback.message}</div>}
+              {feedback && <div className={`form-feedback wiz-feedback ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>{feedback.message}</div>}
 
-            <form onSubmit={requestReview} noValidate>
-              <section className="wiz-panel" key={activeSection.id} aria-labelledby={`inovasi-step-title-${stepIndex}`}>
+              <form onSubmit={requestReview} noValidate>
+                <section className="wiz-panel" key={activeSection.id} aria-labelledby={`inovasi-step-title-${stepIndex}`}>
                 <div className="wiz-panel-head">
                   <h2 id={`inovasi-step-title-${stepIndex}`} tabIndex={-1}>{activeSection.title}</h2>
                   <p>{activeSection.desc}</p>
@@ -515,7 +540,8 @@ function InnovationForm({ innovationId }) {
                   )}
                 </div>
               </section>
-            </form>
+              </form>
+            </div>
           </>
         )}
       </div>

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
+import { Lightbulb } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { innovationPdfUrl } from '../utils/fileUrl'
 import api from '../services/api'
 import useAuth from '../hooks/useAuth'
 import ConfirmModal from '../components/ConfirmModal'
 import Pagination from '../components/Pagination'
-import ServicePageHeader from '../components/ServicePageHeader'
 import FilterSummary from '../components/FilterSummary'
 import PdfPreviewLink from '../components/PdfPreviewLink'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 
 function InovasiInfoPage() {
   const [innovations, setInnovations] = useState([])
@@ -76,12 +79,35 @@ function InovasiInfoPage() {
   }
 
   return (
-    <section className="if-page">
+    <section
+      className="if-page tenun-page"
+      style={{
+        '--tenun-light': `url(${tenunSultengLight})`,
+        '--tenun-dark': `url(${tenunSultengDark})`,
+      }}
+    >
       <style>{styles}</style>
 
-      <ServicePageHeader section="Inovasi" title="Info Inovasi" description="Jelajahi inovasi daerah beserta profil dan laporan pelaksanaannya." total={total} totalLabel="inovasi" action={<a className="primary-form-link" href="/inovasi/input">Tambah Inovasi</a>} />
+      <div className="wiz-head tenun-list-head">
+        <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>Inovasi</span>
+        </nav>
+        <div className="tenun-list-head-row">
+          <div>
+            <p className="wiz-kicker">
+              <Lightbulb size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Info Inovasi</span>
+            </p>
+            <h1>Info Inovasi</h1>
+            <p className="tenun-list-head-desc">Jelajahi inovasi daerah beserta profil dan laporan pelaksanaannya.</p>
+          </div>
+          <a className="primary-form-link" href="/inovasi/input">Tambah Inovasi</a>
+        </div>
+      </div>
 
-      <div className="if-container">
+      <div className="if-container tenun-list-card">
         {feedback && <div className={`form-feedback ${feedback.type}`} role="status">{feedback.message}</div>}
 
         {(

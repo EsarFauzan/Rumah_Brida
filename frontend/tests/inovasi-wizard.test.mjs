@@ -66,11 +66,42 @@ test('wizard tetap mengirim payload dan review yang sama', () => {
 test('header halaman wizard memakai padding padat dan lebar setinggi kolom wizard', () => {
   assert.match(
     css,
-    /\.inovasi-wizard-page \.service-page-header \{\s*padding: 18px 20px 20px;\s*\}/
+    /\.inovasi-wizard-page \.service-page-header \{\s*padding: 12px 20px 16px;\s*\}/
   )
   assert.match(
     css,
     /\.inovasi-wizard-page \.service-page-header \.service-page-header-inner,\s*\n?\.inovasi-wizard-page \.service-page-header\.is-narrow \.service-page-header-inner \{ max-width: 720px; \}/
   )
   assert.doesNotMatch(css, /\.inovasi-wizard-page \.service-page-header-inner \{ max-width: 760px; \}/)
+})
+
+test('header wizard flat: tanpa ornament, ikon tile, chips, atau accent', () => {
+  const headerComponent = source('../src/components/ServicePageHeader.jsx')
+  const designCss = source('../src/ServiceDesign.css')
+
+  assert.doesNotMatch(headerComponent, /ornament|service-page-icon|service-page-chips|accent/)
+  assert.doesNotMatch(page, /accent=|service-page-chips|service-page-meta|description=/)
+  assert.doesNotMatch(designCss, /service-page-header-ornament|service-page-icon|service-page-chips/)
+  assert.match(headerComponent, /service-page-kicker/)
+  assert.match(designCss, /\.service-page-kicker \{/)
+})
+
+test('header wizard menyertakan motif tenun Sulawesi Tengah berlapis dengan animasi', () => {
+  assert.match(css, /\.inovasi-wizard-page \.service-page-header::after \{/)
+  assert.match(css, /repeating-linear-gradient\(45deg/)
+  assert.match(css, /repeating-linear-gradient\(180deg/)
+  assert.match(css, /repeating-linear-gradient\(135deg/)
+  assert.match(css, /mask-image: linear-gradient\(to left/)
+  assert.match(css, /\[data-theme='dark'\] \.inovasi-wizard-page \.service-page-header::after \{/)
+
+  // Animasi: drift motif + aliran garis emas, keduanya dihormati reduced-motion
+  assert.match(css, /@keyframes wiz-weave-drift/)
+  assert.match(css, /@keyframes wiz-thread-flow/)
+  assert.match(css, /animation: wiz-weave-drift 26s linear infinite/)
+  assert.match(css, /animation: wiz-thread-flow 7s ease-in-out infinite/)
+  const reduceBlock = css.match(/@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.inovasi-wizard-page \.service-page-header::after,\s*\n\s*\.inovasi-wizard-page \.service-page-header::before \{ animation: none; \}/)
+  assert.ok(reduceBlock, 'reduced-motion harus mematikan animasi motif dan garis emas')
+
+  // Mobile: motif tetap ada sebagai identitas, tapi statis dan lebih ringkas
+  assert.doesNotMatch(css, /@media \(max-width: 760px\) \{[^@]*?\.inovasi-wizard-page \.service-page-header::after \{ display: none;/)
 })

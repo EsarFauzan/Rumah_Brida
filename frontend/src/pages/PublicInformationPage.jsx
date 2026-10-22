@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { ExternalLink, FileText, Search, X } from 'lucide-react'
+import { ChevronRight, ExternalLink, FileText, Lightbulb, Search, X } from 'lucide-react'
 import Pagination from '../components/Pagination'
 import api from '../services/api'
 import { storageUrl, innovationPdfUrl } from '../utils/fileUrl'
-import ServicePageHeader from '../components/ServicePageHeader'
 import FilterSummary from '../components/FilterSummary'
 import PdfPreviewLink from '../components/PdfPreviewLink'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 
 function PublicInformationPage() {
   const [innovations, setInnovations] = useState([])
@@ -61,10 +62,26 @@ function PublicInformationPage() {
   }, [page, searchTerm, yearFilter])
 
   return (
-    <section className="public-info-page">
+    <section className="public-info-page tenun-page" style={{ '--tenun-light': `url(${tenunSultengLight})`, '--tenun-dark': `url(${tenunSultengDark})` }}>
       <style>{publicInformationStyles}</style>
 
-      <ServicePageHeader section="Info Publik" title="Dokumen Inovasi" description="Profil dan laporan pelaksanaan inovasi daerah yang dapat diakses publik." total={total} totalLabel="inovasi" />
+      <div className="wiz-head tenun-list-head">
+        <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>Info Publik</span>
+        </nav>
+        <div className="tenun-list-head-row">
+          <div>
+            <p className="wiz-kicker">
+              <Lightbulb size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Dokumen Inovasi</span>
+            </p>
+            <h1>Dokumen Inovasi</h1>
+            <p className="tenun-list-head-desc">Profil dan laporan pelaksanaan inovasi daerah yang dapat diakses publik.</p>
+          </div>
+        </div>
+      </div>
 
       <div className="public-info-container">
         <div className="public-info-toolbar">
@@ -168,15 +185,6 @@ export function PublicFileLink({ path, pdfUrl, label, filename }) {
 
 export const publicInformationStyles = `
 .public-info-page { min-height: 100vh; padding-bottom: 80px; background: var(--bg-soft); }
-.public-info-hero { padding: 36px 40px 40px; color: #fff; background: linear-gradient(120deg, var(--page-banner-start), var(--page-banner-end)); }
-.public-info-hero-inner { max-width: 1100px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
-.public-info-hero p { margin: 0 0 8px; color: var(--yellow); font-size: 12px; font-weight: 800; text-transform: uppercase; }
-.public-info-hero h1 { margin: 0 0 8px; font-size: 30px; }
-.public-info-hero-inner > div > span { color: rgba(255,255,255,.78); font-size: 14px; }
-.public-info-total { min-width: 120px; padding: 14px 24px; border-radius: 14px; background: rgba(255,255,255,.1); text-align: center; }
-.public-info-total strong, .public-info-total span { display: block; }
-.public-info-total strong { color: #fff; font-family: var(--font-display); font-size: 28px; line-height: 1; }
-.public-info-total span { margin-top: 6px; color: rgba(255,255,255,.65); font-size: 11px; font-weight: 700; text-transform: uppercase; }
 .public-info-container { max-width: 1100px; margin: -20px auto 0; padding: 0 40px; position: relative; }
 .public-info-toolbar { display: flex; gap: 14px; margin: 22px 0 26px; }
 .public-info-search { height: 46px; flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 15px; color: var(--text-faint); background: var(--surface); border: 1px solid var(--border-input); border-radius: 10px; box-shadow: var(--shadow-card); }
@@ -207,9 +215,6 @@ export const publicInformationStyles = `
 .public-info-loading span { height: 68px; background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-soft) 37%, var(--surface-hover) 63%); background-size: 400% 100%; animation: public-info-shimmer 1.4s ease infinite; }
 @keyframes public-info-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
 @media (max-width: 760px) {
-  .public-info-hero { padding: 26px 20px 32px; }
-  .public-info-hero-inner { align-items: flex-start; flex-direction: column; }
-  .public-info-container { padding: 0 20px; }
   .public-info-toolbar { flex-direction: column; }
   .public-info-year { width: 100%; }
 }

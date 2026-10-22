@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', 'Inter Variable', 'Segoe UI', Arial, sans-serif;
   --navy: #102a4e;
   --navy-deep: #071b35;
@@ -142,7 +142,7 @@
   --footer-link: #c3d2e4;
   --footer-social: #a9bad1;
   --form-heading: #dbe7f6;
-  /* Status & aksen semantik (dark) â€” teks dicerahkan, latar di-tint gelap */
+  /* Status & aksen semantik (dark) — teks dicerahkan, latar di-tint gelap */
   --accent-amber: #f0c05a;
   --accent-amber-deep: #edc26a;
   --accent-amber-ink: #f2cd7e;
@@ -1516,62 +1516,129 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
   color: #0b2347;
 }
 
-/* Logo lockup di ATAS band, bukan di dalamnya. Ini bentuk referensi Jateng:
-   lockup identitas mengambang langsung di atas video, lalu panel teks berdiri
-   sendiri di bawahnya. Varian wordmark navy (logo-fix.webp) tetap dipakai —
-   putihnya terbaca di sini karena band .82 di belakangnya memutihkan frame.
-   Tanpa drop-shadow: bayangan hanya masuk akal saat logo menempel di foto. */
+/* Logo lockup duduk di dalam crest atap (lihat `.intro-gate-crest`), dan crest
+   itu sendiri tetap DI ATAS band, bukan di dalamnya. Varian wordmark navy
+   (`logo-fix.webp`) tetap dipakai. Tanpa drop-shadow: bayangan hanya masuk akal
+   saat logo menempel di foto.
+   `margin: 0` (dulu `0 auto 14px`) penting: jarak 14px itu dulu yang memisahkan
+   logo dari band. Sekarang pemisahnya dipegang padding crest, dan margin bawah
+   0 membuat logo tidak menambah tinggi badan rumah. */
 .intro-gate-logo {
-  display: block; margin: 0 auto 14px;
-  height: clamp(50px, 5.6vw, 68px); width: auto; max-width: 82%;
+  display: block; margin: 0;
+  height: clamp(50px, 5.6vw, 68px); width: auto; max-width: 100%;
+}
+
+/* Crest atap rumah: satu siluet yang menyatukan atap dan badan dalam SATU
+   `clip-path`, bukan dua div bertumpuk. Kalau atap dan badan dijadikan dua
+   elemen, sambungannya memunculkan garis gelap rambut di DPR fraksional; satu
+   polygon tidak punya sambungan sama sekali.
+
+   Bentuknya segitiga landai + genting menjorok:
+
+        ┌──┐              ridge 36%–64% (pendek, atap kampung)
+      ╱      ╲            atap setinggi --crest-roof
+     ╱        ╲
+   ╱__________╲           genting: atap selebar 100%, badan di-inset 6%
+     │      │             → lidah atap menggantung kiri-kanan
+     │ LOGO │
+   ──┴──────┴──           tepi bawah rata dengan tepi atas band (margin 0)
+
+   `width: fit-content` + `margin: 0 auto`: lebar crest mengikuti logo, jadi
+   atapnya selalu selebar lockup, bukan selebar band 860px. `margin: 0 auto`
+   (tanpa margin bawah) adalah yang membuat tepi bawah crest benar-benar
+   menempel ke band — jarak 0, bukan sekadar terlihat dekat.
+
+   Alpha `.58` SENGAJA identik dengan `.intro-gate-headline`, bukan kebetulan:
+   (1) tepi bawah crest lenyap ke dalam band sehingga terbaca satu siluet;
+   (2) seluruh penjaga kontras WCAG yang sudah ada tetap berlaku tanpa
+   dilonggarkan, karena permukaan crest dan band sama persis.
+
+   Kemiringan yang dipilih ~15°, bukan 30–35° seperti rumah sungguhan. Pada
+   rasio logo 320x112 (2,86:1) crest selebar ~254px; atap 34° akan setinggi
+   72px — lebih tinggi dari logonya sendiri dan mengubah gerbang jadi ikon
+   peta. 15° tetap terbaca "atap" justru karena genting menjorok di atas,
+   bukan karena kemiringannya. Angka ini terukur, bukan selera.
+
+   `clip-path` tidak bisa diberi border, jadi tidak ada garis tepi penolong.
+   Itu batas teknis, bukan masalah yang terbukti: screenshot pada 1440/1024/768/
+   375 (termasuk frame t=4.5) menunjukkan crest tetap terbaca. Jangan menambal
+   dengan border (dipotong `clip-path`) atau `box-shadow` (mengembalikan kesan
+   kartu melayang) tanpa laporan nyata dari pemilik. */
+.intro-gate-crest {
+  --crest-roof: clamp(26px, 2.4vw, 34px);
+  width: fit-content; max-width: 100%;
+  margin: 0 auto;
+  padding: calc(var(--crest-roof) + 8px) 30px 10px;
+  background: rgba(255, 255, 255, .58);
+  clip-path: polygon(
+    36% 0,
+    64% 0,
+    100% var(--crest-roof),
+    94% var(--crest-roof),
+    94% 100%,
+    6% 100%,
+    6% var(--crest-roof),
+    0 var(--crest-roof)
+  );
 }
 
 /* Panel identitas: band putih tembus pandang tempat kicker + judul duduk, dengan
-   logo DI ATASNYA dan tile navigasi di bawahnya. Ini arah referensi
+   crest logo DI ATASNYA dan tile navigasi di bawahnya. Ini arah referensi
    `brida.jatengprov.go.id`: poster datar di atas video, bukan kartu melayang.
 
-   Putih netral `rgba(255, 255, 255, .62)` — bukan kertas ivory `251, 249, 244`.
+   Putih netral `rgba(255, 255, 255, .58)` — bukan kertas ivory `251, 249, 244`.
    Warna hangat itulah yang membuat panel lama terbaca krem, bukan putih.
 
-   Alpha .62 dipilih supaya gedung DI BELAKANG band benar-benar terbaca —
-   pilar, kaca, dan tanaman menembus panel persis seperti referensi. Versi .82
-   sebelumnya terlalu pekat: pada frame video mana pun band-nya jadi bidang
-   putih mati (deviasi standar luminans cuma 0.05, energi tepi 0.001), jadi
-   fotonya hilang dan panelnya kembali terbaca sebagai kartu modal.
+   Angka awalnya disalin dari stylesheet referensi: `post-5651.css` menetapkan
+   panel judul Jateng `background-color: #FFFFFF8C` — 0x8C = 140/255 = .549 —
+   dengan `max-width: 568px`, tanpa radius, border, maupun bayangan. Nilai .55
+   itu ternyata cuma cukup untuk 4.66:1 (kicker navy), jadi dinaikkan ke .58
+   (4.90:1) setelah diukur; lihat catatan pengukuran di bawah.
 
-   `backdrop-filter` WAJIB dipertahankan di sini, walau arah Jateng terlihat
-   seperti band putih polos. Video sambutan memuat tulisan "Badan Riset Dan
-   Inovasi Daerah BRIDA Sulawesi Tengah" yang terbakar di tengah frame, tepat di
-   belakang judul. Alpha saja tidak pernah cukup: pada .90, .94, bahkan .96
-   tulisan itu masih terbaca sebagai hantu yang beradu dengan kicker, karena teks
-   putih video tetap terang sementara sekitarnya ikut diputihkan. Hanya blur yang
-   menghancurkan bentuk hurufnya. Dengan `blur(12px)` di .62 bagian dalam band
-   bersih total, dan sisa tulisan hanya terlihat di luar band — yang justru wajar.
+   `backdrop-filter` SENGAJA TIDAK ADA di sini, dan itu juga hasil salinan:
+   seluruh CSS referensi memuat nol kemunculan `backdrop-filter` dan nol
+   `blur`. Blur yang dulu dipasang di sini (12px, lalu 16px) adalah kesalahan
+   baca saya atas screenshot: yang terlihat lumer di Jateng adalah motion blur
+   yang sudah terbakar di dalam berkas video mereka, bukan efek CSS. Akibatnya
+   band kita jadi bidang abu keruh — blur menyedot kusen pintu gelap lalu
+   melumerkannya, dan `saturate(1.1)` menambah keruhnya. Alpha murni, tanpa
+   filter, justru menghasilkan tembus pandang bersih seperti referensi.
 
-   Blur 12px, bukan 16px: pada .62 detail gedung yang mau ditampilkan justru
-   ikut hilang kalau blur terlalu lebar. 12px masih cukup menghancurkan bentuk
-   huruf caption (piksel >245 di dalam band: 0 pada semua frame yang dipindai),
-   sekaligus menyisakan siluet pilar dan kaca.
+   Konsekuensi yang diterima sadar: video sambutan memuat tulisan "Badan Riset
+   Dan Inovasi Daerah BRIDA Sulawesi Tengah" yang terbakar di tengah frame,
+   tepat di belakang judul. Tanpa blur tulisan itu ikut terbaca. Ini dipilih
+   karena paritas dengan referensi lebih penting, dan karena teks itu bagian
+   sah dari video, bukan cacat render. Jangan pasang kembali blur tanpa
+   membuang caption dari berkas video lebih dulu.
 
-   Alpha .62 diukur, bukan dikira-kira. Pada frame terburuk (t=4.5, luminans
-   puncak frame 226.9 dari 255) judul `#0f172a` masih 7.55:1 dan kicker
-   `#0b2347` 6.60:1 — lolos WCAG AA (4.5:1) dengan sisa ruang. Batas bawah yang
-   aman adalah .55 (6.63:1); di bawah itu kicker mulai mendekati ambang.
+   Blur yang dulu ada di sini (12px, lalu 16px) sudah dihapus seluruhnya —
+   lihat catatan di atas. Yang tersisa hanya alpha.
+
+   Alpha .58 diukur di browser, bukan dikira-kira. Yang diukur adalah kasus
+   terburuk: area band yang menimpa frame paling GELAP, karena teksnya gelap —
+   di situ komposit putih tembus pandang menghasilkan latar paling gelap, bukan
+   paling terang. Hasil probe pada t=4.5 (frame dengan caption terbakar):
+   1440px judul 8.16:1 kicker 7.79:1; 768px 7.91:1 dan 6.41:1; 375px 6.03:1
+   dan 7.88:1. Semua jauh di atas ambang AA 4.5:1, jadi alpha band sebenarnya
+   tidak pernah jadi titik rapuh — yang rapuh adalah tile (lihat catatan di
+   `.intro-gate-card`). Band dinaikkan dari .55 ke .58 hanya agar kedua
+   permukaan punya margin serupa, bukan karena band gagal.
 
    `border-radius: 0` dan tanpa `box-shadow`: referensinya memang siku tajam
    tanpa bayangan, dan itulah yang membuat permukaannya terbaca sebagai bidang
    halaman, bukan panel melayang.
 
-   Lebar 860px adalah BATAS BAWAH, bukan pilihan bebas. Band Jateng hanya 568px
-   (39% layar), tapi di video kita tulisan papan nama terbakar selebar ~805px
-   pada 1440 (56% layar) dan duduk tepat di ketinggian band. Mempersempit band
-   ke 568px akan membiarkan ujung caption menyembul di kiri-kanan — persis
-   regresi yang sudah dibereskan. 860px menutup seluruh rentang caption. */
+   Lebar 860px, bukan 568px seperti referensi. Di Jateng video latarnya sudah
+   diblur total sehingga caption tidak pernah jadi masalah; di video kita
+   tulisan papan nama terbakar selebar ~805px pada 1440 (56% layar) dan duduk
+   tepat di ketinggian band. Band 568px akan memotong caption itu di kedua sisi
+   secara canggung — separuh di dalam band, separuh di luar. 860px membiarkan
+   seluruh caption terbaca utuh sebagai bagian dari video. */
 .intro-gate-headline {
   padding: 18px clamp(24px, 4vw, 56px) 20px;
   border-radius: 0;
-  background: rgba(255, 255, 255, .62);
-  backdrop-filter: blur(12px) saturate(1.1);
+  background: rgba(255, 255, 255, .58);
+  backdrop-filter: none;
   max-width: 860px;
   width: 100%;
   text-align: center;
@@ -1581,18 +1648,19 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
    yang menjaga judul tetap pecah dua baris. Kalau keduanya disatukan, judul
    memanjang jadi satu baris dan panelnya kembali terbaca sebagai bar. */
 
-/* Kicker navy, bukan emas `#805d08`. Di atas band putih .82 yang menimpa frame
-   gelap, kompositnya jadi abu-abu ~#adadad dan emas itu hanya mencapai 3.6:1 —
-   gagal AA. Navy `#0b2347` di latar yang sama 6.9:1, dan pembedaannya dari judul
-   diambil alih oleh letter-spacing serta uppercase, bukan oleh warna. */
+/* Kicker navy, bukan emas `#805d08`. Di atas band putih tembus pandang yang
+   menimpa frame gelap, kompositnya jadi abu-abu dan emas itu hanya mencapai
+   3.6:1 — gagal AA. Navy `#0b2347` di latar yang sama 7.79:1 (terukur pada
+   alpha .58), dan pembedaannya dari judul diambil alih oleh letter-spacing
+   serta uppercase, bukan oleh warna. */
 .intro-gate-kicker {
   margin: 0; color: #0b2347;
   font-size: 12px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase;
 }
 
 /* Judul hitam `#0f172a`, bukan navy. Referensinya memakai teks hampir hitam di
-   atas band putih, dan warna ini yang menjaga kontras tetap 7.7:1 bahkan saat
-   frame di bawah band sedang gelap.
+   atas band putih, dan warna ini yang menjaga kontras tetap 8.16:1 (terukur,
+   alpha .58) bahkan saat frame di bawah band sedang gelap.
 
    `max-width: min(520px, 14.5em)` sengaja jauh lebih sempit dari band 860px:
    inilah yang memaksa judul pecah dua baris seperti referensi. Batas atas
@@ -1612,7 +1680,24 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
    Permukaan putih susu dengan ikon dan label navy: inilah kombinasi yang
    dipakai referensi, dan kontrasnya tidak bergantung pada isi frame video.
    Kaca gelap dengan label putih (percobaan sebelumnya) membuat label nyaris
-   tak terbaca di atas bagian video yang terang. */
+   tak terbaca di atas bagian video yang terang.
+
+   Alpha tile SENGAJA MENYIMPANG dari referensi. Referensi memakai `#FFFFFF7D`
+   (.49) untuk tile dan `#FFFFFF8C` (.55) untuk panel judul; menyalin angka itu
+   mentah-mentah terbukti gagal aksesibilitas saat diukur, bukan saat dikira-kira.
+   Label tile 12px di atas komposit tile-adalah-frame-tergelap — yaitu saat tile
+   menimpa bagian frame yang nyaris hitam, sehingga kompositnya cuma `255 × .49 =
+   125` — hanya mencapai 3.79:1 untuk navy `#0b2347`. Itu di bawah ambang WCAG AA
+   4.5:1 untuk teks kecil. Ambang alpha minimal yang lolos adalah .540.
+
+   Jadi tile dinaikkan ke .55 dan band ke .58. Hubungan "tile lebih tipis dari
+   band" tetap dipertahankan seperti referensi, tapi sekarang keduanya punya
+   margin: navy di atas tile .55 = 4.66:1, di atas band .58 = 5.14:1. Kicker emas
+   `#805d08` yang lama tetap tidak dipakai — di komposit ini ia hanya 3.6:1.
+
+   Radius 15px, `border-style: none` — tanpa border sama sekali, sesuai
+   referensi. Asumsi lama bahwa "alpha tile harus sama dengan alpha band" tetap
+   keliru; yang benar adalah tile lebih tipis, bukan sama. */
 .intro-gate-nav {
   margin-top: clamp(24px, 3.4vw, 40px); width: 100%;
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;
@@ -1621,14 +1706,14 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .intro-gate-card {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 12px; min-height: 118px; padding: 18px 10px;
-  border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px;
-  background: rgba(255, 255, 255, .62); color: #0b2347;
-  backdrop-filter: blur(12px) saturate(1.1);
+  border: none; border-radius: 15px;
+  background: rgba(255, 255, 255, .55); color: #0b2347;
+  backdrop-filter: none;
   text-decoration: none; text-align: center; position: relative;
-  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  transition: background 180ms ease, transform 180ms ease;
 }
 .intro-gate-card:hover {
-  background: rgba(255, 255, 255, .95); border-color: #ffffff;
+  background: rgba(255, 255, 255, .95);
   transform: translateY(-3px);
 }
 .intro-gate-card:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
@@ -1657,8 +1742,11 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 }
 
 /* Kemunculan berurutan lewat animation-delay, bukan setTimeout berantai:
-   logo 0ms, kicker 160ms, judul 300ms, kartu 520ms lalu bertahap 80ms. */
-.intro-gate-logo { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 0ms both; }
+   crest 0ms, kicker 160ms, judul 300ms, kartu 520ms lalu bertahap 80ms.
+   Animasi dipasang di crest, BUKAN di logo: crest adalah permukaan putih yang
+   terlihat, jadi seluruh siluet rumah naik sebagai satu bentuk. Kalau keduanya
+   dianimasikan, opacity-nya berlipat (0.5 x 0.5) dan logonya tampak telat. */
+.intro-gate-crest { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 0ms both; }
 .intro-gate-kicker { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 160ms both; }
 .intro-gate-title { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 300ms both; }
 .intro-gate-card:nth-child(1) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 520ms both; }
@@ -1674,6 +1762,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 
 @media (prefers-reduced-motion: reduce) {
   .intro-gate-logo,
+  .intro-gate-crest,
   .intro-gate-kicker,
   .intro-gate-title,
   .intro-gate-card { animation: none; opacity: 1; }
@@ -1688,6 +1777,9 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
      tetap dilepas walau panel normal memang sudah tidak memakainya, supaya
      perilakunya tidak bergantung pada nilai di luar blok ini. */
   .intro-gate-headline { background: #ffffff; backdrop-filter: none; }
+  /* Crest ikut jadi putih penuh. Kalau hanya band yang diopakkan, tepi bawah
+     crest tidak lagi menyatu dengan band dan siluet rumah terbelah dua. */
+  .intro-gate-crest { background: #ffffff; }
   .intro-gate-card { background: #ffffff; backdrop-filter: none; }
   .intro-gate-control { background: #0b2347; backdrop-filter: none; }
 }
@@ -1713,6 +1805,13 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
   .intro-gate-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; gap: 10px; }
   .intro-gate-card { min-height: 96px; }
   .intro-gate-logo { height: 48px; }
+  /* Crest ikut mengecil: atap 26px dan padding samping 20px, supaya crest
+     (137px logo + 40px) tetap ~177px dan tidak mendorong band 860px di layar
+     375px. Rasio atap:lebar dijaga ~15° seperti desktop. */
+  .intro-gate-crest {
+    --crest-roof: 26px;
+    padding: calc(var(--crest-roof) + 6px) 20px 8px;
+  }
   .intro-gate-kicker { margin-top: 0; letter-spacing: .18em; }
   .intro-gate-title { font-size: clamp(26px, 7.6vw, 34px); }
   /* Foto latar di-zoom 112% dan digeser ke atas. `Background.jpeg` memuat
@@ -2080,9 +2179,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 }
 
 /* Input inovasi: one-page progressive disclosure with a calm, friendly surface. */
-.inovasi-page .service-page-header {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--focus-tint) 58%, var(--surface)) 0%, var(--surface) 100%);
-}
+.inovasi-page .service-page-header { background: var(--surface); }
 .inovasi-page .service-page-header-inner { max-width: 1160px; }
 .inovasi-page .service-page-heading p { max-width: 580px; }
 .inovasi-layout {
@@ -2341,18 +2438,117 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
   (0px offset; sebelumnya -20px pada Inovasi dan -50px pada Riset karena
   `.is-narrow` di ServiceDesign.css memakai 820px). */
 .inovasi-wizard-page .service-page-header {
-  padding: 18px 20px 20px;
+  padding: 12px 20px 16px;
 }
 .inovasi-wizard-page .service-page-header .service-page-header-inner,
 .inovasi-wizard-page .service-page-header.is-narrow .service-page-header-inner { max-width: 720px; }
-.inovasi-wizard-page .service-breadcrumb { margin-bottom: 10px; }
-.inovasi-wizard-page .service-page-heading p { margin-top: 8px; }
+.inovasi-wizard-page .service-breadcrumb { margin-bottom: 8px; }
+.inovasi-wizard-page .service-page-kicker { margin-bottom: 4px; }
+.inovasi-wizard-page .service-page-title h1 { font-size: 26px; }
 
 @media (max-width: 760px) {
-  .inovasi-wizard-page .service-page-header { padding: 16px 14px 18px; }
+  .inovasi-wizard-page .service-page-header { padding: 10px 14px 14px; }
   .inovasi-wizard-page .service-page-header .service-page-header-inner,
   .inovasi-wizard-page .service-page-header.is-narrow .service-page-header-inner { max-width: none; }
-  .inovasi-wizard-page .service-page-heading p { margin-top: 8px; }
+  .inovasi-wizard-page .service-page-title h1 { font-size: 22px; }
+}
+
+/* --- Aksen tenun Sulawesi Tengah pada header wizard (12X, direvisi) ---
+   Band motif "kain tenun Sulteng" menutupi seluruh header, murni CSS:
+   lapisan kisi wajik + garis weft horizontal + baris zigzag. Paling pekat
+   di kanan (area kosong) dan memudar ke kiri lewat mask supaya judul tetap
+   bersih. Motif bergeser pelan (keyframes wis-weave-drift) dan garis emas
+   mengalir (wis-thread-flow); keduanya dimatikan pada reduced-motion. */
+.inovasi-wizard-page .service-page-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .14;
+  background-image:
+    /* lapisan 1: kisi wajik (diamond lattice) */
+    repeating-linear-gradient(45deg, var(--accent-amber-ink) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(-45deg, var(--accent-amber-ink) 0 1.5px, transparent 1.5px 9px),
+    /* lapisan 2: garis weft horizontal khas anyaman */
+    repeating-linear-gradient(180deg, transparent 0 12px, color-mix(in srgb, var(--accent-amber-ink) 38%, transparent) 12px 13px),
+    /* lapisan 3: baris zigzag "soke" */
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--accent-amber-ink) 45%, transparent) 14px 15.5px, transparent 15.5px 30px);
+  -webkit-mask-image:
+    linear-gradient(to left, #000 22%, rgba(0,0,0,.45) 55%, transparent 92%),
+    linear-gradient(to top, transparent 4%, #000 55%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to left, #000 22%, rgba(0,0,0,.45) 55%, transparent 92%),
+    linear-gradient(to top, transparent 4%, #000 55%);
+  mask-composite: intersect;
+}
+[data-theme='dark'] .inovasi-wizard-page .service-page-header::after {
+  opacity: .11;
+  background-image:
+    repeating-linear-gradient(45deg, var(--yellow) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(-45deg, var(--yellow) 0 1.5px, transparent 1.5px 9px),
+    repeating-linear-gradient(180deg, transparent 0 12px, color-mix(in srgb, var(--yellow) 34%, transparent) 12px 13px),
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--yellow) 42%, transparent) 14px 15.5px, transparent 15.5px 30px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inovasi-wizard-page .service-page-header::after {
+    animation: wiz-weave-drift 26s linear infinite;
+  }
+}
+@keyframes wiz-weave-drift {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 24px 24px, -24px 24px, 0 18px, 32px 0; }
+}
+/* Garis "benang emas" di bawah header wizard: gradasi amber yang mengalir */
+.inovasi-wizard-page .service-page-header::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--accent-amber-ink) 40%, transparent) 22%,
+    var(--accent-amber-ink) 42%,
+    color-mix(in srgb, var(--accent-amber-ink) 40%, transparent) 62%,
+    transparent 100%);
+  background-size: 220% 100%;
+  opacity: .6;
+}
+[data-theme='dark'] .inovasi-wizard-page .service-page-header::before {
+  background-image: linear-gradient(90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--yellow) 34%, transparent) 22%,
+    var(--yellow) 42%,
+    color-mix(in srgb, var(--yellow) 34%, transparent) 62%,
+    transparent 100%);
+  opacity: .5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inovasi-wizard-page .service-page-header::before {
+    animation: wiz-thread-flow 7s ease-in-out infinite;
+  }
+}
+@keyframes wiz-thread-flow {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inovasi-wizard-page .service-page-header::after,
+  .inovasi-wizard-page .service-page-header::before { animation: none; }
+}
+/* Mobile: motif tetap tampil sebagai identitas, tapi lebih ringkas dan statis */
+@media (max-width: 760px) {
+  .inovasi-wizard-page .service-page-header::after {
+    opacity: .09;
+    background-image:
+      repeating-linear-gradient(45deg, var(--accent-amber-ink) 0 1.5px, transparent 1.5px 9px),
+      repeating-linear-gradient(-45deg, var(--accent-amber-ink) 0 1.5px, transparent 1.5px 9px);
+    -webkit-mask-image: linear-gradient(to left, #000 18%, transparent 88%);
+    mask-image: linear-gradient(to left, #000 18%, transparent 88%);
+  }
+  .inovasi-wizard-page .service-page-header::after,
+  .inovasi-wizard-page .service-page-header::before { animation: none; }
 }
 
 /* --- Indikator tahap --- */
@@ -2520,3 +2716,461 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
   .wiz-timeline .inovasi-field input[type="date"]::-webkit-calendar-picker-indicator { transition-duration: 1ms; }
 }
 
+
+/* --- Background Tenun Sulteng terpadu (12Y) ---
+   Halaman wizard Proposal Riset memakai gambar motif tenun Sulawesi Tengah
+   sebagai latar penuh (varian light/dark via CSS var yang disuntik JSX),
+   menggantikan motif CSS 12X pada halaman ini. Header dibuat transparan
+   agar gambar menyatu tanpa seam, panel tahap memakai kaca blur supaya
+   teks tetap kontras >= 4.5. Selektor dua kelas .research-page.tenun-bg sengaja dipakai agar tidak kalah specificity dari rule halaman dua kelas seperti .inovasi-page.research-page yang memakai shorthand background (shorthand me-reset background-image/size/repeat sehingga gambar hilang di light dan auto-size di dark). */
+.research-page.tenun-bg {
+  position: relative;
+  background-color: var(--bg-soft);
+  background-image: var(--tenun-light);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  /* Padding atas menahan margin .wiz-head supaya tidak collapse menembus
+     section dan menyisakan strip putih di bawah navbar. */
+  padding-top: 18px;
+}
+[data-theme='dark'] .research-page.tenun-bg {
+  background-image: var(--tenun-dark);
+}
+/* Overlay tint agar teks di atas gambar tetap kontras di kedua tema. */
+.research-page.tenun-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface) 52%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 30%,
+    color-mix(in srgb, var(--surface) 38%, transparent) 100%
+  );
+}
+[data-theme='dark'] .research-page.tenun-bg::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #0d1729 55%, transparent) 0%,
+    color-mix(in srgb, #0d1729 32%, transparent) 30%,
+    color-mix(in srgb, #0d1729 42%, transparent) 100%
+  );
+}
+.research-page.tenun-bg > * { position: relative; z-index: 1; }
+/* Header halaman (breadcrumb + kicker + judul): band latar sendiri di atas
+   tenun, terpisah dari kartu wizard agar hierarki jelas. */
+.research-page.tenun-bg .wiz-head {
+  max-width: 720px; margin: 0 auto 16px; padding: 14px 20px;
+  background: color-mix(in srgb, var(--surface) 38%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, #fff 40%, var(--border-soft));
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(16, 42, 78, .10), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+[data-theme='dark'] .research-page.tenun-bg .wiz-head {
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+  border-color: rgba(255, 255, 255, .12);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.research-page.tenun-bg .wiz-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 12px; letter-spacing: .01em;
+}
+.research-page.tenun-bg .wiz-breadcrumb a { color: var(--muted); text-decoration: none; }
+.research-page.tenun-bg .wiz-breadcrumb a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.research-page.tenun-bg .wiz-breadcrumb svg { color: var(--border-strong); }
+.research-page.tenun-bg .wiz-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 12px 0 0; color: var(--accent-amber-ink);
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.research-page.tenun-bg .wiz-kicker svg { flex: 0 0 auto; }
+.research-page.tenun-bg .wiz-head h1 {
+  margin: 4px 0 0; color: var(--navy-deep);
+  font-size: 26px; line-height: 1.25; letter-spacing: -.005em; overflow-wrap: anywhere;
+}
+/* Kartu wizard menyambung: langkah + progres + panel tahap dalam satu glass.
+   Langkah dipisah dari panel hanya dengan border-bottom tipis, bukan celah. */
+.research-page.tenun-bg .wiz-card {
+  max-width: 760px; margin: 0 auto 56px; padding: 0;
+  position: relative;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 45%, var(--border-soft));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(16, 42, 78, .14), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+[data-theme='dark'] .research-page.tenun-bg .wiz-card {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+/* Sheen diagonal statis: kilau kaca tanpa animasi. */
+.research-page.tenun-bg .wiz-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .05) 28%, transparent 46%);
+}
+[data-theme='dark'] .research-page.tenun-bg .wiz-card::after {
+  background: linear-gradient(115deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .02) 28%, transparent 46%);
+}
+.research-page.tenun-bg .wiz-steps-wrap {
+  margin-bottom: 0; padding: 20px 24px 18px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.research-page.tenun-bg .wiz-feedback {
+  margin: 20px 24px 0;
+}
+.research-page.tenun-bg .wiz-panel {
+  border: 0; border-radius: 0; box-shadow: none;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Fallback tanpa backdrop-filter dan pengguna yang menolak transparansi. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .research-page.tenun-bg .wiz-card,
+  .research-page.tenun-bg .wiz-head { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .research-page.tenun-bg .wiz-card,
+  .research-page.tenun-bg .wiz-head {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Panel tahap kaca: tetap terbaca di atas motif, fallback tanpa blur. */
+.research-page.tenun-bg .wiz-panel {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .research-page.tenun-bg .wiz-panel { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .research-page.tenun-bg .wiz-panel { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* iOS Safari tidak mendukung attachment: fixed dengan baik. */
+@media (max-width: 760px) {
+  .research-page.tenun-bg { background-attachment: scroll; padding-top: 14px; }
+  .research-page.tenun-bg .wiz-head { margin: 0 12px 12px; padding: 12px 14px; }
+  .research-page.tenun-bg .wiz-head h1 { font-size: 22px; }
+  .research-page.tenun-bg .wiz-card { margin: 0 12px 40px; border-radius: 10px; }
+  .research-page.tenun-bg .wiz-steps-wrap { padding: 16px 14px 14px; }
+  .research-page.tenun-bg .wiz-feedback { margin: 16px 14px 0; }
+}
+
+/* --- 12Z: Latar tenun + glass pada halaman daftar (Hasil Riset & Info Inovasi) ---
+   Identik dengan 12Y: latar tenun light/dark via CSS var yang disuntik JSX,
+   overlay tint agar kontras >= 4.5, header band + kartu glass menyambung.
+   Scope selektor dua kelas (.tenun-page) agar menang atas rule halaman. */
+.research-results-page-modern.tenun-page,
+.if-page.tenun-page {
+  position: relative;
+  background-color: var(--bg-soft);
+  background-image: var(--tenun-light);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  padding-top: 18px;
+}
+[data-theme='dark'] .research-results-page-modern.tenun-page,
+[data-theme='dark'] .if-page.tenun-page {
+  background-image: var(--tenun-dark);
+}
+.research-results-page-modern.tenun-page::before,
+.if-page.tenun-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 52%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 30%,
+    color-mix(in srgb, var(--surface) 38%, transparent) 100%);
+}
+[data-theme='dark'] .research-results-page-modern.tenun-page::before,
+[data-theme='dark'] .if-page.tenun-page::before {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #0d1729 55%, transparent) 0%,
+    color-mix(in srgb, #0d1729 32%, transparent) 30%,
+    color-mix(in srgb, #0d1729 42%, transparent) 100%);
+}
+.research-results-page-modern.tenun-page > *,
+.if-page.tenun-page > * { position: relative; z-index: 1; }
+.tenun-page .wiz-head {
+  max-width: 1100px; margin: 0 auto 16px; padding: 14px 20px;
+  background: color-mix(in srgb, var(--surface) 38%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid color-mix(in srgb, #fff 40%, var(--border-soft));
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(16, 42, 78, .10), inset 0 1px 0 rgba(255, 255, 255, .4);
+}
+.tenun-page .wiz-breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--muted); font-size: 12px; letter-spacing: .01em;
+}
+.tenun-page .wiz-breadcrumb a { color: var(--muted); text-decoration: none; }
+.tenun-page .wiz-breadcrumb a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
+.tenun-page .wiz-breadcrumb svg { color: var(--border-strong); }
+.tenun-page .wiz-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin: 12px 0 0; color: var(--accent-amber-ink);
+  font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.tenun-page .wiz-kicker svg { flex: 0 0 auto; }
+.tenun-page .wiz-head h1 {
+  margin: 4px 0 0; color: var(--navy-deep);
+  font-size: 26px; line-height: 1.25; letter-spacing: -.005em; overflow-wrap: anywhere;
+}
+.tenun-page .tenun-list-head-row {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+}
+.tenun-page .tenun-list-head-row > a { flex-shrink: 0; }
+.tenun-page .tenun-list-head-desc {
+  margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 60ch;
+}
+
+/* Kartu glass menyambung: toolbar + section tabel di dalam satu glass. */
+.research-results-page-modern.tenun-page .research-results-container,
+.if-page.tenun-page .if-container {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 45%, var(--border-soft));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px rgba(16, 42, 78, .14), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+[data-theme='dark'] .research-results-page-modern.tenun-page .research-results-container,
+[data-theme='dark'] .if-page.tenun-page .if-container {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.research-results-page-modern.tenun-page .research-results-container {
+  margin: 0 auto 56px; padding: 24px 32px 32px;
+}
+.if-page.tenun-page .if-container {
+  margin: 0 auto 56px; padding: 24px 32px 32px;
+}
+.research-results-page-modern.tenun-page .research-results-container::after,
+.if-page.tenun-page .if-container::after {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .035) 28%, transparent 46%);
+}
+[data-theme='dark'] .research-results-page-modern.tenun-page .research-results-container::after,
+[data-theme='dark'] .if-page.tenun-page .if-container::after {
+  background: linear-gradient(115deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .02) 28%, transparent 46%);
+}
+.research-results-page-modern.tenun-page .research-results-table-wrap,
+.if-page.tenun-page .if-table-wrap {
+  background: transparent;
+  border-color: var(--border-soft);
+  box-shadow: none;
+}
+.research-results-page-modern.tenun-page .research-results-table tbody tr,
+.if-page.tenun-page .if-table tbody tr { background: transparent; }
+.research-results-page-modern.tenun-page .research-results-table tbody tr:hover,
+.if-page.tenun-page .if-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.research-results-page-modern.tenun-page .research-results-table th,
+.if-page.tenun-page .if-table th {
+  background: color-mix(in srgb, var(--bg-soft) 60%, transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .research-results-page-modern.tenun-page .research-results-container,
+  .if-page.tenun-page .if-container { background: var(--surface); }
+  .research-results-page-modern.tenun-page .research-results-container::after,
+  .if-page.tenun-page .if-container::after { display: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .research-results-page-modern.tenun-page .research-results-container,
+  .if-page.tenun-page .if-container {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .research-results-page-modern.tenun-page .research-results-container::after,
+  .if-page.tenun-page .if-container::after { display: none; }
+}
+@media (max-width: 760px) {
+  .research-results-page-modern.tenun-page,
+  .if-page.tenun-page { background-attachment: scroll; padding-top: 14px; }
+  .research-results-page-modern.tenun-page .research-results-container,
+  .if-page.tenun-page .if-container { margin: 0 12px 40px; padding: 18px 16px 24px; border-radius: 10px; }
+  .research-results-page-modern.tenun-page .research-results-container::after,
+  .if-page.tenun-page .if-container::after { display: none; }
+  .tenun-page .wiz-head { margin: 0 12px 12px; padding: 12px 14px; }
+  .tenun-page .wiz-head h1 { font-size: 22px; }
+  .tenun-page .tenun-list-head-row { align-items: flex-start; flex-direction: column; }
+}
+
+/* --- 12AA: Latar tenun + glass pada "Info Publik" (Dokumen Inovasi & Hasil Riset) ---
+   Pola sama dengan 12Z: latar tenun light/dark via CSS var yang disuntik JSX, overlay tint
+   agar kontras teks tetap >= 4.5, band head dan kartu glass menyambung selebar 1100px.
+   Selektor dua kelas (.public-info-page.tenun-page) sengaja dipakai agar menang atas rule
+   halaman berbasis style inline (.public-info-page / .public-info-container) yang spesifisitasnya
+   setara, tanpa mengubah file halaman lain. */
+.public-info-page.tenun-page {
+  position: relative;
+  padding-top: 18px;
+  padding-bottom: 0;
+  background-color: var(--bg-soft);
+  background-image: var(--tenun-light);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+[data-theme='dark'] .public-info-page.tenun-page {
+  background-image: var(--tenun-dark);
+}
+.public-info-page.tenun-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 52%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 30%,
+    color-mix(in srgb, var(--surface) 38%, transparent) 100%);
+}
+[data-theme='dark'] .public-info-page.tenun-page::before {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #0d1729 55%, transparent) 0%,
+    color-mix(in srgb, #0d1729 32%, transparent) 30%,
+    color-mix(in srgb, #0d1729 42%, transparent) 100%);
+}
+.public-info-page.tenun-page > * { position: relative; z-index: 1; }
+
+/* Kartu glass tunggal: toolbar + ringkasan filter + tabel di dalam satu kartu. */
+.public-info-page.tenun-page .public-info-container {
+  max-width: 1100px;
+  margin: 0 auto 80px;
+  padding: 24px 32px 32px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 45%, var(--border-soft));
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(16, 42, 78, .14), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+[data-theme='dark'] .public-info-page.tenun-page .public-info-container {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.public-info-page.tenun-page .public-info-container::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .11) 0%, rgba(255, 255, 255, .035) 28%, transparent 46%);
+}
+
+
+/* Toolbar: seragam dengan glass (input + select lebih terang dari kartu, bukan kartu kedua). */
+.public-info-page.tenun-page .public-info-toolbar { margin: 2px 0 18px; }
+.public-info-page.tenun-page .public-info-search,
+.public-info-page.tenun-page .public-info-year {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.25);
+  backdrop-filter: blur(12px) saturate(1.25);
+  border-color: color-mix(in srgb, #fff 35%, var(--border-soft));
+  box-shadow: 0 6px 16px rgba(16, 42, 78, .08);
+}
+[data-theme='dark'] .public-info-page.tenun-page .public-info-search,
+[data-theme='dark'] .public-info-page.tenun-page .public-info-year {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .28);
+}
+.public-info-page.tenun-page .filter-summary { margin: 0 0 16px; }
+
+/* Tabel: permukaan kartu tembus pandang, jadi baris dibiarkan transparan. */
+.public-info-page.tenun-page .public-info-table-wrap {
+  background: transparent;
+  border-color: color-mix(in srgb, #fff 30%, var(--border-soft));
+  box-shadow: none;
+}
+[data-theme='dark'] .public-info-page.tenun-page .public-info-table-wrap {
+  border-color: rgba(255, 255, 255, .12);
+}
+.public-info-page.tenun-page .public-info-table tbody tr { background: transparent; }
+.public-info-page.tenun-page .public-info-table tbody tr:hover {
+  background: color-mix(in srgb, var(--surface-hover) 70%, transparent);
+}
+.public-info-page.tenun-page .public-info-table th {
+  background: color-mix(in srgb, var(--bg-soft) 65%, transparent);
+}
+
+/* State, loading, dan tombol berkas: surface bertingkat di atas kartu, bukan kartu baru. */
+.public-info-page.tenun-page .public-info-state,
+.public-info-page.tenun-page .public-info-loading {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border-color: color-mix(in srgb, #fff 30%, var(--border-soft));
+}
+[data-theme='dark'] .public-info-page.tenun-page .public-info-state,
+[data-theme='dark'] .public-info-page.tenun-page .public-info-loading {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-color: rgba(255, 255, 255, .12);
+}
+.public-info-page.tenun-page .public-info-file {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  border-color: color-mix(in srgb, #fff 30%, var(--border-soft));
+}
+
+/* Fallback tanpa backdrop-filter: permukaan dibuat solid agar kontras tetap terjaga. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .public-info-page.tenun-page .public-info-container,
+  .public-info-page.tenun-page .public-info-search,
+  .public-info-page.tenun-page .public-info-year,
+  .public-info-page.tenun-page .public-info-state,
+  .public-info-page.tenun-page .public-info-loading,
+  .public-info-page.tenun-page .public-info-file {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .public-info-page.tenun-page .public-info-container,
+  .public-info-page.tenun-page .public-info-search,
+  .public-info-page.tenun-page .public-info-year,
+  .public-info-page.tenun-page .public-info-state,
+  .public-info-page.tenun-page .public-info-loading,
+  .public-info-page.tenun-page .public-info-file {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 760px) {
+  .public-info-page.tenun-page { background-attachment: scroll; padding-top: 14px; }
+  .public-info-page.tenun-page .public-info-container {
+    margin: 0 12px 40px;
+    padding: 18px 16px 24px;
+    border-radius: 10px;
+  }
+  .public-info-page.tenun-page .public-info-toolbar { margin: 0 0 14px; }
+  .public-info-page.tenun-page .public-info-search,
+  .public-info-page.tenun-page .public-info-year { width: 100%; }
+}

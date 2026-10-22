@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { ChevronRight, Microscope, Search, X } from 'lucide-react'
 import Pagination from '../components/Pagination'
 import api from '../services/api'
 import { PublicFileLink, publicInformationStyles } from './PublicInformationPage'
-import ServicePageHeader from '../components/ServicePageHeader'
 import FilterSummary from '../components/FilterSummary'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 
 function PublicResearchResultsPage() {
   const [proposals, setProposals] = useState([])
@@ -60,10 +61,26 @@ function PublicResearchResultsPage() {
   }
 
   return (
-    <section className="public-info-page">
+    <section className="public-info-page tenun-page" style={{ '--tenun-light': `url(${tenunSultengLight})`, '--tenun-dark': `url(${tenunSultengDark})` }}>
       <style>{publicInformationStyles}</style>
 
-      <ServicePageHeader section="Info Publik" title="Hasil Riset" description="Pengajuan riset dan berkas pelaporan yang dapat diakses publik." />
+      <div className="wiz-head tenun-list-head">
+        <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>Info Publik</span>
+        </nav>
+        <div className="tenun-list-head-row">
+          <div>
+            <p className="wiz-kicker">
+              <Microscope size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Hasil Riset</span>
+            </p>
+            <h1>Hasil Riset</h1>
+            <p className="tenun-list-head-desc">Pengajuan riset dan berkas pelaporan yang dapat diakses publik.</p>
+          </div>
+        </div>
+      </div>
 
       <div className="public-info-container public-research-container">
         <div className="public-info-toolbar">

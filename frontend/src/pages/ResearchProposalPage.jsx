@@ -1,6 +1,7 @@
 ﻿import { useEffect, useRef, useState } from 'react'
-import { FileText as IconDoc, LockKeyhole as LockIcon, UserRound as IconUser, AlignLeft as IconTitle, Building as IconBuilding, MapPin as IconPin, ChevronDown as IconChevron, Check as IconCheck, ArrowRight as ArrowRightIcon, ArrowLeft as ArrowLeftIcon } from 'lucide-react'
-import ServicePageHeader from '../components/ServicePageHeader'
+import { FileText as IconDoc, LockKeyhole as LockIcon, UserRound as IconUser, AlignLeft as IconTitle, Building as IconBuilding, MapPin as IconPin, ChevronDown as IconChevron, ChevronRight, Check as IconCheck, ArrowRight as ArrowRightIcon, ArrowLeft as ArrowLeftIcon, Microscope as RisetIcon } from 'lucide-react'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 import FieldRequirement from '../components/FieldRequirement'
 import PdfUploadField from '../components/PdfUploadField'
 import SubmissionReview from '../components/SubmissionReview'
@@ -296,8 +297,13 @@ function ResearchProposalPage({ proposalId = null }) {
   const isLastStep = stepIndex === SECTIONS.length - 1
 
   return (
-    <section className="research-page inovasi-wizard-page">
-      <ServicePageHeader narrow section="Riset" title={isEditing ? 'Edit Proposal Riset' : 'Pengajuan Proposal Riset'} description="Sampaikan gagasan riset dan berkas pendukung Anda dalam empat tahap: Informasi Peneliti, Institusi & Lokasi, Isi Proposal, dan Berkas Proposal." action={<span className="form-status"><IconDoc size={16} aria-hidden="true" />{isEditing ? (proposalStatus === 'draft' ? 'Draft' : 'Diajukan') : 'Proposal baru'}</span>} />
+    <section
+      className="research-page inovasi-wizard-page tenun-bg"
+      style={{
+        '--tenun-light': `url(${tenunSultengLight})`,
+        '--tenun-dark': `url(${tenunSultengDark})`,
+      }}
+    >
       <div className="inovasi-wizard research-form-card" ref={formMainRef}>
         {completion ? (
           <div className="riset-completion form-feedback success" role="status">
@@ -311,31 +317,44 @@ function ResearchProposalPage({ proposalId = null }) {
           </div>
         ) : (
           <>
-            <nav className="wiz-steps-wrap" aria-label="Tahapan pengisian">
-              <ol className="wiz-steps">
-                {SECTIONS.map((section, index) => {
-                  const done = isSectionDone(section.fields)
-                  const isActive = index === stepIndex
-                  return (
-                    <li key={section.id} className={`wiz-step${isActive ? ' is-active' : ''}${done ? ' is-done' : ''}`}>
-                      <button type="button" onClick={() => goToStep(index)} aria-current={isActive ? 'step' : undefined} aria-label={`Tahap ${index + 1}: ${section.title}`}>
-                        <span className="wiz-step-dot">{done && !isActive ? <IconCheck size={14} aria-hidden="true" /> : index + 1}</span>
-                        <span className="wiz-step-label">{section.title}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ol>
-              <div className="wiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent} aria-label="Kelengkapan data wajib">
-                <span className="wiz-progress-fill" style={{ width: `${progressPercent}%` }} />
-              </div>
-              <p className="wiz-progress-note">Tahap {stepIndex + 1} dari {SECTIONS.length} — {completedRequiredCount} dari {researchRequiredFields.length} data wajib terisi</p>
-            </nav>
+            <div className="wiz-head">
+              <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+                <a href="/">Beranda</a>
+                <ChevronRight size={13} aria-hidden="true" />
+                <span>Riset</span>
+              </nav>
+              <p className="wiz-kicker">
+                <RisetIcon size={14} strokeWidth={2} aria-hidden="true" />
+                <span>Proposal Riset</span>
+              </p>
+              <h1>{isEditing ? 'Edit Proposal Riset' : 'Pengajuan Proposal Riset'}</h1>
+            </div>
+            <div className="wiz-card">
+              <nav className="wiz-steps-wrap" aria-label="Tahapan pengisian">
+                <ol className="wiz-steps">
+                  {SECTIONS.map((section, index) => {
+                    const done = isSectionDone(section.fields)
+                    const isActive = index === stepIndex
+                    return (
+                      <li key={section.id} className={`wiz-step${isActive ? ' is-active' : ''}${done ? ' is-done' : ''}`}>
+                        <button type="button" onClick={() => goToStep(index)} aria-current={isActive ? 'step' : undefined} aria-label={`Tahap ${index + 1}: ${section.title}`}>
+                          <span className="wiz-step-dot">{done && !isActive ? <IconCheck size={14} aria-hidden="true" /> : index + 1}</span>
+                          <span className="wiz-step-label">{section.title}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ol>
+                <div className="wiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progressPercent} aria-label="Kelengkapan data wajib">
+                  <span className="wiz-progress-fill" style={{ width: `${progressPercent}%` }} />
+                </div>
+                <p className="wiz-progress-note">Tahap {stepIndex + 1} dari {SECTIONS.length} — {completedRequiredCount} dari {researchRequiredFields.length} data wajib terisi</p>
+              </nav>
 
-            {feedback && <div className={`form-feedback wiz-feedback ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>{feedback.message}</div>}
+              {feedback && <div className={`form-feedback wiz-feedback ${feedback.type}`} role={feedback.type === 'error' ? 'alert' : 'status'}>{feedback.message}</div>}
 
-            <form onSubmit={(event) => { event.preventDefault(); if (isLastStep) requestReview(); else advanceStep() }} noValidate>
-              <section className="wiz-panel" aria-labelledby={`riset-step-title-${stepIndex}`}>
+              <form onSubmit={(event) => { event.preventDefault(); if (isLastStep) requestReview(); else advanceStep() }} noValidate>
+                <section className="wiz-panel" aria-labelledby={`riset-step-title-${stepIndex}`}>
                 <div className="wiz-panel-head">
                   <h2 id={`riset-step-title-${stepIndex}`} tabIndex={-1}>{activeSection.title}</h2>
                   <p>{activeSection.desc}</p>
@@ -443,7 +462,8 @@ function ResearchProposalPage({ proposalId = null }) {
                   </div>
                 </div>
               </section>
-            </form>
+              </form>
+            </div>
           </>
         )}
       </div>

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCircle2, Eye, FileText, Pencil, Search, Trash2, X } from 'lucide-react'
+import { CheckCircle2, ChevronRight, Eye, FileText, Microscope, Pencil, Search, Trash2, X } from 'lucide-react'
 import api from '../services/api'
 import useAuth from '../hooks/useAuth'
 import Pagination from '../components/Pagination'
 import DeleteProposalModal from '../components/DeleteProposalModal'
-import ServicePageHeader from '../components/ServicePageHeader'
 import FilterSummary from '../components/FilterSummary'
 import PdfPreviewLink from '../components/PdfPreviewLink'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 
 function formatDate(value) {
   if (!value) return '-'
@@ -240,17 +241,40 @@ function ResearchResultsPage() {
   }
 
   return (
-    <section className="research-results-page research-results-page-modern">
-      <ServicePageHeader section="Riset" title="Hasil Riset" description="Kelola draft dan pantau proposal riset yang sudah dikirim." total={total} totalLabel="terkirim" action={<a className="primary-form-link" href={isAuthenticated ? '/riset/proposal' : '/masuk'}>{isAuthenticated ? 'Ajukan Proposal' : 'Masuk untuk Mengajukan'}</a>} />
+    <section
+      className="research-results-page research-results-page-modern tenun-page"
+      style={{
+        '--tenun-light': `url(${tenunSultengLight})`,
+        '--tenun-dark': `url(${tenunSultengDark})`,
+      }}
+    >
+      <div className="wiz-head tenun-list-head">
+        <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <ChevronRight size={13} aria-hidden="true" />
+          <span>Riset</span>
+        </nav>
+        <div className="tenun-list-head-row">
+          <div>
+            <p className="wiz-kicker">
+              <Microscope size={14} strokeWidth={2} aria-hidden="true" />
+              <span>Hasil Riset</span>
+            </p>
+            <h1>Hasil Riset</h1>
+            <p className="tenun-list-head-desc">Kelola draft dan pantau proposal riset yang sudah dikirim.</p>
+          </div>
+          <a className="primary-form-link" href={isAuthenticated ? '/riset/proposal' : '/masuk'}>{isAuthenticated ? 'Ajukan Proposal' : 'Masuk untuk Mengajukan'}</a>
+        </div>
+      </div>
 
       <div className="research-results-container">
-        {successMessage && (
-          <div className="research-success-toast" role="status" aria-live="polite">
-            <CheckCircle2 size={20} aria-hidden="true" />
-            <span>{successMessage}</span>
-          </div>
-        )}
-        <div className="research-results-toolbar">
+          {successMessage && (
+            <div className="research-success-toast" role="status" aria-live="polite">
+              <CheckCircle2 size={20} aria-hidden="true" />
+              <span>{successMessage}</span>
+            </div>
+          )}
+          <div className="research-results-toolbar">
           <label className="research-results-search">
             <Search size={17} aria-hidden="true" />
             <input

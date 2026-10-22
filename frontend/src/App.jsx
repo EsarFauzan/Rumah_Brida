@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Header from './components/Header'
 import HeroSection from './components/HeroSection'
 import NewsSection from './components/NewsSection'
@@ -10,6 +10,7 @@ import ResearchResultsPage from './pages/ResearchResultsPage'
 import ResearchProposalDetailPage from './pages/ResearchProposalDetailPage'
 import AdminNewsPage from './pages/AdminNewsPage'
 import Footer from './components/Footer'
+import IntroVideoGate from './components/IntroVideoGate'
 import InovasiInputPage from './pages/InovasiInputPage'
 import InovasiInfoPage from './pages/InovasiInfoPage'
 import PublicInformationPage from './pages/PublicInformationPage'
@@ -22,8 +23,22 @@ import useAuth from './hooks/useAuth'
 import './App.css'
 import './ServiceDesign.css'
 
+const INTRO_SESSION_KEY = 'brida-intro-seen'
+
+// Dibaca sekali saat inisialisasi state, bukan di useEffect, supaya beranda tidak
+// sempat berkedip sebelum gerbang muncul. Fail-open: bila sessionStorage diblokir,
+// gerbang tetap tampil.
+function readIntroSeen() {
+  try {
+    return window.sessionStorage.getItem(INTRO_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 function App() {
   const [pathname, setPathname] = useState(window.location.pathname)
+  const [introSeen, setIntroSeen] = useState(readIntroSeen)
   const { isAdministrator, isSuperAdmin } = useAuth()
   const isAdminWorkspace = /^\/(riset\/(proposal|draft|hasil)|inovasi\/(input|info|edit))(\/|$)/.test(pathname)
 
@@ -35,6 +50,23 @@ function App() {
 
     window.addEventListener('popstate', handleNavigation)
     return () => window.removeEventListener('popstate', handleNavigation)
+  }, [])
+
+  // Sekali per tab: semua jalan keluar gerbang menandai flag ini, jadi kartu
+  // navigasi ke rute lain pun tidak memunculkan gerbang lagi saat pengunjung
+  // kembali ke beranda. Pola pushState mengikuti Header.jsx.
+  const handleEnterHome = useCallback((href = '/') => {
+    try {
+      window.sessionStorage.setItem(INTRO_SESSION_KEY, '1')
+    } catch {
+      /* sessionStorage bisa diblokir; abaikan, gerbang hanya akan muncul lagi. */
+    }
+    setIntroSeen(true)
+
+    if (href !== window.location.pathname) {
+      window.history.pushState({}, '', href)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    }
   }, [])
 
   const renderPage = () => {
@@ -123,6 +155,13 @@ function App() {
         <NewsSection />
       </>
     )
+  }
+
+  // Gerbang video hanya di beranda. Di-return lebih awal supaya Header/Footer tidak
+  // pernah masuk DOM (Header z-index 50 membuat fokus Tab bisa bocor ke belakang
+  // overlay) dan HeroSection/NewsSection tidak memanggil API di balik video.
+  if (pathname === '/' && !introSeen) {
+    return <IntroVideoGate onEnter={handleEnterHome} />
   }
 
   return (
