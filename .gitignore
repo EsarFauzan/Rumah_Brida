@@ -1,1 +1,30 @@
+# --- backend ---
+backend/vendor/
+backend/.env
+backend/storage/logs/
+*.log
+
+# --- frontend ---
+frontend/node_modules/
+node_modules/
+frontend/dist/
+
+# --- coding-agent / editor state (bukan bagian aplikasi) ---
 .aider*
+.freebuff/
+.agents/
+__pycache__/
+*.pyc
+
+# --- aset sumber berukuran besar yang tidak direferensikan kode ---
+# (turunan 1920px tenun-sulteng-*.jpg tetap di-track; lihat AGENTS.md 12Y)
+frontend/src/assets/image/Background_halaman_*.jpg
+
+# --- checkout skill upstream (referensi, bukan aplikasi; lihat AGENTS.md 9) ---
+ui-ux-pro-max-skill/
+
+# --- scratch / temp audit buffers ---
+newblock*.txt
+midblock*.txt
+split-agents.mjs
+

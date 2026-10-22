@@ -1,0 +1,37 @@
+# dependencies & generated
+node_modules/
+frontend/node_modules/
+backend/vendor/
+__pycache__/
+*.pyc
+frontend/dist/
+
+# logs & local state
+backend/storage/logs/
+*.log
+
+# coding-agent / tool state (bukan bagian aplikasi)
+.aider*
+.freebuff/
+.agents/skills/ui-ux-pro-max/scripts/__pycache__/
+
+# checkout skill upstream (referensi, bukan aplikasi — lihat AGENTS.md §9)
+ui-ux-pro-max-skill/
+
+# git internals
+.git/
+
+# aset gambar berat (dipakai build; jangan kirim isinya ke konteks agent)
+# frontend/src/assets/image/Background_halaman_light mode.jpg  ~3.0 MB
+# frontend/src/assets/image/Background_halaman_dark mode.jpg   ~1.7 MB
+frontend/src/assets/image/Background_halaman_*.jpg
+
+# data skill UI/UX Pro Max (file CSV/JSON besar, ~2 MB total)
+.agents/skills/ui-ux-pro-max/data/*.csv
+.agents/skills/ui-ux-pro-max/data/*.json
+
+# scratch / temp audit buffers
+newblock*.txt
+midblock*.txt
+split-agents.mjs
+
