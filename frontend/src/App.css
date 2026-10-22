@@ -1403,6 +1403,323 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .access-gate-link { color: var(--navy); font-size: 13px; font-weight: 700; text-decoration: none; }
 .access-gate-link:hover { color: var(--link-hover); text-decoration: underline; }
 
+/* --- Gerbang video sambutan di beranda (/) ---
+   z-index 2000: di atas toast (1200), modal (90), dan header (50).
+
+   Arah visual: hero layar penuh, mengikuti gerbang brida.jatengprov.go.id.
+   Video dipakai sebagai latar penuh dan dibiarkan berwarna; TIDAK ada veil
+   putih yang memudarkannya, karena veil putih menurunkan saturasi dan membuat
+   video terbaca seperti susu.
+
+   Keterbacaan tidak ditanggung scrim. Teks navy duduk di atas permukaan terang:
+   satu panel kertas untuk logo + tagline + judul, dan tile putih susu untuk
+   label navigasi. Scrim hanya memisahkan kontrol dari frame.
+
+   Jangan kembalikan plat kertas selebar gerbang. Percobaan sebelumnya
+   membungkus SEMUA konten — termasuk tile — dalam satu plat
+   `rgba(251, 249, 244, .96)` ber-border + garis kuning atas, dan hasilnya
+   terbaca sebagai kotak modal aplikasi, bukan halaman sambutan instansi.
+   Panel kertas sekarang hanya membungkus blok identitas.
+
+   Warna sengaja nilai tetap, bukan token tema, supaya gerbang tampil sama di
+   mode terang maupun gelap. */
+.intro-gate {
+  position: fixed; inset: 0; z-index: 2000;
+  min-height: 100svh; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: #0b2347; overflow: hidden;
+}
+/* Fokus awal gerbang tidak boleh memunculkan ring di seluruh layar. */
+.intro-gate:focus { outline: none; }
+
+.intro-gate-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; background: #0b2347;
+}
+
+/* Foto gedung BRIDA sebagai latar. Memakai ulang aset hero (Background.jpeg,
+   3840x2080) supaya tidak ada unduhan gambar baru: berkasnya sudah dipakai
+   .hero-section sehingga satu berkas itu juga menghangatkan cache hero sebelum
+   beranda dirender. Foto ini latar utama di mobile, reduced-motion, dan saat
+   video gagal; baru disembunyikan ketika video benar-benar sudah mulai
+   berjalan (kelas .is-video-live) agar tidak ada kedipan latar kertas kosong. */
+.intro-gate-photo {
+  position: absolute; inset: 0; pointer-events: none; opacity: 1;
+  background: url('./assets/image/Background.jpeg') center center / cover no-repeat;
+  transition: opacity 520ms ease;
+}
+.intro-gate.is-video-live .intro-gate-photo { opacity: 0; }
+
+/* Scrim gradien hitam netral, meniru referensi: sedikit gelap di tepi atas/bawah
+   agar kontrol punya pijakan, hampir bening di tengah agar wajah video tetap
+   jernih. Hitam murni (bukan navy) supaya warna video tidak bergeser ke biru.
+   Tidak ada `transition`: scrim selalu ada, karena blok sambutan selalu tampil.
+
+   Kadarnya ringan karena teks tidak lagi bergantung padanya. Judul dan tile
+   sudah punya permukaan sendiri (band putih dan tile putih susu), jadi scrim
+   hanya perlu memisahkan kontrol dari frame — bukan menggelapkan video.
+   Versi .58 di atas membuat langit siang berubah jadi navy pekat dan membunuh
+   saturasi video.
+
+   Scrim ini TIDAK boleh jadi veil putih. Versi sebelumnya memakai
+   `rgba(251, 249, 244, .4)` rata, dan hasilnya memutihkan seluruh video
+   sehingga warnanya hilang. */
+.intro-gate-scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 12, 22, .30) 0%,
+    rgba(6, 12, 22, .10) 30%,
+    rgba(6, 12, 22, .05) 55%,
+    rgba(6, 12, 22, .34) 100%
+  );
+}
+
+.intro-gate-controls {
+  position: absolute; right: 20px; bottom: 20px; z-index: 2;
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+/* Ikon-saja: bulat 44px agar area sentuh memenuhi ambang aksesibilitas.
+   Tombol dibuat kaca gelap tipis dengan ikon putih, menyatu dengan video dan
+   scrim gelap di sekelilingnya. Versi putih pekat sebelumnya terbaca sebagai
+   kontrol mode terang yang menempel di hero gelap. */
+.intro-gate-control {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%;
+  background: rgba(6, 12, 22, .38); color: #ffffff; cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .7);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.intro-gate-control:hover { background: rgba(6, 12, 22, .58); border-color: rgba(255, 255, 255, .6); transform: translateY(-1px); }
+.intro-gate-control:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.intro-gate-control:active { transform: translateY(1px); }
+
+/* Blok sambutan: TANPA plat pembungkus selebar layar. Band putih hanya
+   membungkus logo + tagline + judul (`.intro-gate-headline`), sementara tile
+   navigasi berdiri sendiri di bawahnya. Itu yang membedakannya dari desain
+   lama, yang membungkus seluruh gerbang termasuk tile sehingga terbaca sebagai
+   kotak modal.
+
+   Keterbacaan tidak lagi bergantung pada scrim: teks duduk di atas band putih,
+   dan label tile navy duduk di atas tile putih susu. */
+.intro-gate-welcome {
+  position: relative; z-index: 1; max-width: 940px; width: 100%;
+  /* `min-width: 0` wajib. Sebagai flex item, `min-width: auto` membuat blok ini
+     melebar mengikuti `max-content` judul, bukan lebar layar; di 375px panel dan
+     tile ikut melar keluar viewport. */
+  min-width: 0;
+  margin: auto; text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 0;
+  color: #0b2347;
+}
+
+/* Logo lockup di ATAS band, bukan di dalamnya. Ini bentuk referensi Jateng:
+   lockup identitas mengambang langsung di atas video, lalu panel teks berdiri
+   sendiri di bawahnya. Varian wordmark navy (logo-fix.webp) tetap dipakai —
+   putihnya terbaca di sini karena band .82 di belakangnya memutihkan frame.
+   Tanpa drop-shadow: bayangan hanya masuk akal saat logo menempel di foto. */
+.intro-gate-logo {
+  display: block; margin: 0 auto 14px;
+  height: clamp(50px, 5.6vw, 68px); width: auto; max-width: 82%;
+}
+
+/* Panel identitas: band putih tembus pandang tempat kicker + judul duduk, dengan
+   logo DI ATASNYA dan tile navigasi di bawahnya. Ini arah referensi
+   `brida.jatengprov.go.id`: poster datar di atas video, bukan kartu melayang.
+
+   Putih netral `rgba(255, 255, 255, .82)` — bukan kertas ivory `251, 249, 244`.
+   Warna hangat itulah yang membuat panel lama terbaca krem, bukan putih.
+
+   `backdrop-filter` WAJIB dipertahankan di sini, walau arah Jateng terlihat
+   seperti band putih polos. Video sambutan memuat tulisan "Badan Riset Dan
+   Inovasi Daerah BRIDA Sulawesi Tengah" yang terbakar di tengah frame, tepat di
+   belakang judul. Alpha saja tidak pernah cukup: pada .90, .94, bahkan .96
+   tulisan itu masih terbaca sebagai hantu yang beradu dengan kicker, karena teks
+   putih video tetap terang sementara sekitarnya ikut diputihkan. Hanya blur yang
+   menghancurkan bentuk hurufnya. Dengan `blur(16px)` di .82 bagian dalam band
+   bersih total, dan sisa tulisan hanya terlihat di luar band — yang justru wajar.
+
+   Alpha .82 dipilih, bukan lebih tinggi, karena itu juga alpha tile. Band dan
+   tile jadi satu keluarga permukaan dengan kepadatan sama; pada .68 band lebih
+   tipis dari tile dan hierarkinya terbalik.
+
+   `border-radius: 0` dan tanpa `box-shadow`: referensinya memang siku tajam
+   tanpa bayangan, dan itulah yang membuat permukaannya terbaca sebagai bidang
+   halaman, bukan panel melayang.
+
+   Lebar 860px adalah BATAS BAWAH, bukan pilihan bebas. Band Jateng hanya 568px
+   (39% layar), tapi di video kita tulisan papan nama terbakar selebar ~805px
+   pada 1440 (56% layar) dan duduk tepat di ketinggian band. Mempersempit band
+   ke 568px akan membiarkan ujung caption menyembul di kiri-kanan — persis
+   regresi yang sudah dibereskan. 860px menutup seluruh rentang caption. */
+.intro-gate-headline {
+  padding: 18px clamp(24px, 4vw, 56px) 20px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, .82);
+  backdrop-filter: blur(16px) saturate(1.15);
+  max-width: 860px;
+  width: 100%;
+  text-align: center;
+}
+
+/* Lebar band (860px) sengaja dilepas dari lebar kolom teks: `.intro-gate-title`
+   yang menjaga judul tetap pecah dua baris. Kalau keduanya disatukan, judul
+   memanjang jadi satu baris dan panelnya kembali terbaca sebagai bar. */
+
+/* Kicker navy, bukan emas `#805d08`. Di atas band putih .82 yang menimpa frame
+   gelap, kompositnya jadi abu-abu ~#adadad dan emas itu hanya mencapai 3.6:1 —
+   gagal AA. Navy `#0b2347` di latar yang sama 6.9:1, dan pembedaannya dari judul
+   diambil alih oleh letter-spacing serta uppercase, bukan oleh warna. */
+.intro-gate-kicker {
+  margin: 0; color: #0b2347;
+  font-size: 12px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase;
+}
+
+/* Judul hitam `#0f172a`, bukan navy. Referensinya memakai teks hampir hitam di
+   atas band putih, dan warna ini yang menjaga kontras tetap 7.7:1 bahkan saat
+   frame di bawah band sedang gelap.
+
+   `max-width: min(520px, 14.5em)` sengaja jauh lebih sempit dari band 860px:
+   inilah yang memaksa judul pecah dua baris seperti referensi. Batas atas
+   520px berlaku di desktop; batas `em` mengambil alih begitu font mengecil,
+   karena `clamp()` menurunkan font mengikuti lebar layar sementara batas `px`
+   tidak ikut turun — pada 768 judul sempat muat satu baris penuh dan panelnya
+   kembali terbaca sebagai bar. `em` ikut menyusut bersama font, jadi pecah dua
+   baris bertahan di semua lebar. */
+.intro-gate-title {
+  margin: 8px auto 0; color: #0f172a; font-family: var(--font-display);
+  font-size: clamp(27px, 3.6vw, 40px); font-weight: 800; line-height: 1.18;
+  letter-spacing: -.015em; text-wrap: balance; max-width: min(520px, 14.5em);
+}
+
+/* Tile navigasi: satu baris 6 kolom, ikon besar di atas label — bentuk yang
+   sama dengan referensi, bukan kartu horizontal ikon-kiri + deskripsi.
+   Permukaan putih susu dengan ikon dan label navy: inilah kombinasi yang
+   dipakai referensi, dan kontrasnya tidak bergantung pada isi frame video.
+   Kaca gelap dengan label putih (percobaan sebelumnya) membuat label nyaris
+   tak terbaca di atas bagian video yang terang. */
+.intro-gate-nav {
+  margin-top: clamp(24px, 3.4vw, 40px); width: 100%;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;
+}
+
+.intro-gate-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; min-height: 118px; padding: 18px 10px;
+  border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px;
+  background: rgba(255, 255, 255, .82); color: #0b2347;
+  backdrop-filter: blur(12px) saturate(1.1);
+  text-decoration: none; text-align: center; position: relative;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+.intro-gate-card:hover {
+  background: rgba(255, 255, 255, .95); border-color: #ffffff;
+  transform: translateY(-3px);
+}
+.intro-gate-card:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.intro-gate-card:active { transform: translateY(0); }
+
+/* Ikon besar tanpa kotak latar: di referensi ikonnya navy pekat dan berdiri
+   sendiri di atas tile putih. */
+.intro-gate-card-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: auto; height: auto; flex: none; border-radius: 0;
+  background: none; color: #16305c;
+}
+.intro-gate-card-icon svg { width: 40px; height: 40px; }
+.intro-gate-card-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.intro-gate-card-label {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  color: #0b2347;
+}
+.intro-gate-card-out { opacity: .55; flex: none; }
+/* Deskripsi tetap ada di DOM demi pembaca layar dan SEO, tapi disembunyikan
+   secara visual: referensi hanya menampilkan label satu baris. */
+.intro-gate-card-desc {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Kemunculan berurutan lewat animation-delay, bukan setTimeout berantai:
+   logo 0ms, kicker 160ms, judul 300ms, kartu 520ms lalu bertahap 80ms. */
+.intro-gate-logo { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 0ms both; }
+.intro-gate-kicker { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 160ms both; }
+.intro-gate-title { animation: intro-gate-fade-up 620ms cubic-bezier(.22, 1, .36, 1) 300ms both; }
+.intro-gate-card:nth-child(1) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 520ms both; }
+.intro-gate-card:nth-child(2) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 600ms both; }
+.intro-gate-card:nth-child(3) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 680ms both; }
+.intro-gate-card:nth-child(4) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 760ms both; }
+.intro-gate-card:nth-child(5) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 840ms both; }
+.intro-gate-card:nth-child(6) { animation: intro-gate-fade-up 560ms cubic-bezier(.22, 1, .36, 1) 920ms both; }
+@keyframes intro-gate-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-gate-logo,
+  .intro-gate-kicker,
+  .intro-gate-title,
+  .intro-gate-card { animation: none; opacity: 1; }
+  .intro-gate-photo,
+  .intro-gate-control, .intro-gate-card { transition-duration: 1ms; }
+  .intro-gate-card:hover { transform: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  /* Video tetap terlihat, jadi band dan tile diberi permukaan pekat agar teks
+     tidak bergantung pada isi frame. Scrim tidak disentuh. `backdrop-filter`
+     tetap dilepas walau panel normal memang sudah tidak memakainya, supaya
+     perilakunya tidak bergantung pada nilai di luar blok ini. */
+  .intro-gate-headline { background: #ffffff; backdrop-filter: none; }
+  .intro-gate-card { background: #ffffff; backdrop-filter: none; }
+  .intro-gate-control { background: #0b2347; backdrop-filter: none; }
+}
+
+/* Mobile: video tidak di-mount sama sekali (lihat IntroVideoGate.jsx), jadi
+   tidak ada 8,4 MB yang diunduh; latar memakai Background.jpeg yang sudah
+   ter-cache untuk hero. Grid 6 kolom turun ke 3 lalu 2 kolom.
+
+   overflow-y: auto wajib di sini. Di bawah 767px isi gerbang bisa lebih tinggi
+   dari viewport, dan .intro-gate memakai overflow: hidden; tanpa ini tile
+   terbawah terpotong dan tidak bisa dijangkau sama sekali. `margin: auto` pada
+   blok sambutan sudah membuatnya menempel atas saat ruang habis, jadi cukup
+   overflow yang perlu diubah. */
+@media (max-width: 1023px) {
+  .intro-gate-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .intro-gate-card { min-height: 104px; padding: 16px 8px; gap: 10px; }
+  .intro-gate-card-icon svg { width: 34px; height: 34px; }
+}
+
+@media (max-width: 767px) {
+  .intro-gate { padding: 18px 14px; overflow-y: auto; }
+  .intro-gate-welcome { padding: 0; }
+  .intro-gate-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; gap: 10px; }
+  .intro-gate-card { min-height: 96px; }
+  .intro-gate-logo { height: 48px; }
+  .intro-gate-kicker { margin-top: 0; letter-spacing: .18em; }
+  .intro-gate-title { font-size: clamp(26px, 7.6vw, 34px); }
+  /* Foto latar di-zoom 112% dan digeser ke atas. `Background.jpeg` memuat
+     papan nama gedung "Badan Riset Dan Inovasi Daerah ..." yang tercetak tepat
+     di ketinggian celah 26px antara band dan tile; di layar portrait caption itu
+     mengintip sebagai baris teks liar. Foto 3840x2080 di-`cover` pada viewport
+     portrait sudah memenuhi tinggi sepenuhnya, jadi tidak ada ruang geser
+     vertikal sama sekali — `background-position` saja tidak bisa memindahkannya.
+     Zoom ringan inilah yang memberi ruang itu. Nilai ini hanya untuk mobile:
+     di desktop video yang tampil, dan pada 768+ framing-nya sudah bersih. */
+  .intro-gate-photo { background-size: auto 112%; background-position: center 0%; }
+}
+
+@media (max-width: 420px) {
+  .intro-gate-card { min-height: 88px; padding: 14px 6px; }
+  .intro-gate-card-icon svg { width: 30px; height: 30px; }
+  .intro-gate-card-label { font-size: 11px; letter-spacing: .04em; }
+}
+
 .inovasi-page.research-page { padding: 0; background: var(--bg-soft); }
 
 .inovasi-hero {
