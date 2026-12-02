@@ -43,6 +43,7 @@ Pengunjung mengakses hasil melalui dua submenu `Info Publik`.
 | Bagian | Teknologi |
 |---|---|
 | Frontend | React 19, Vite 8, Axios, lucide-react, react-icons, CSS biasa, font self-host @fontsource |
+| Styling tambahan | Tailwind CSS v4 (`@tailwindcss/vite`, utilities tanpa preflight) dan Lightswind 3.2.5 (`@plugin`, `clsx` + `tailwind-merge`); lihat Bagian 9 sub-bagian "Tailwind CSS v4 dan Lightswind" |
 | Backend | Laravel 13, PHP 8.3+ |
 | Autentikasi | Laravel Sanctum 4, bearer token API |
 | Database | MySQL, database `Rumah_brida` |
@@ -67,15 +68,17 @@ frontend/
   src/App.jsx                         Router sederhana berdasarkan pathname
   src/App.css                         Styling seluruh halaman
   src/components/Header.jsx           Navbar, submenu, dan status akun
+  src/components/AnimatedChevron.jsx  Chevron submenu (bob + rotasi CSS, tanpa Lottie)
   src/components/Pagination.jsx       Kontrol halaman daftar proposal
-  src/components/DeleteItemModal.jsx  Dialog hapus generik (fokus trap, scroll lock)
-  src/components/DeleteProposalModal.jsx Dialog hapus proposal (wrapper DeleteItemModal)
-  src/components/DeleteNewsModal.jsx  Dialog hapus berita (wrapper DeleteItemModal)
-  src/components/DeleteCompetitionModal.jsx Dialog hapus lomba
+  src/components/ConfirmModal.jsx     Satu-satunya dialog konfirmasi destruktif (fokus trap, scroll lock)
+  src/components/DeleteProposalModal.jsx Dialog hapus proposal (wrapper ConfirmModal)
+  src/components/DeleteNewsModal.jsx  Dialog hapus berita (wrapper ConfirmModal)
+  src/components/DeleteCompetitionModal.jsx Dialog hapus lomba (wrapper ConfirmModal)
   src/components/IntroVideoGate.jsx   Gerbang video sambutan sekali per tab di beranda
   src/components/Footer.jsx           Footer global
-  src/components/ThemeToggle.jsx      Tombol light/dark dengan ripple View Transition
-  src/components/HeroSection.jsx      Hero beranda
+  src/components/ThemeToggle.jsx      Tombol light/dark, cross-fade ikon Sun/Moon (tanpa View Transition)
+  src/components/HeroSection.jsx      Hero beranda dan blok Akses Cepat
+  src/components/QuickAccessCard.jsx  Kartu Akses Cepat: sorotan kursor lewat CSS var + rAF
   src/components/NewsSection.jsx      Berita editorial: satu utama dan dua pendamping
   src/components/ServicePageHeader.jsx Header layanan ringkas
   src/components/FilterSummary.jsx    Jumlah hasil, filter aktif, dan reset
@@ -86,7 +89,12 @@ frontend/
   src/components/FormProgress.jsx    Kelengkapan tiap bagian form
   src/components/FieldRequirement.jsx Label wajib/opsional
   src/utils/submission.js            Validasi frontend sebelum ringkasan
+  src/utils/auth.js                  Helper `isAdministrator()`/`isSuperAdmin()` untuk UI
+  src/utils/fileUrl.js               `storageUrl()` dan `innovationPdfUrl()` dari path backend
+  src/lib/utils.ts                   Helper `cn()` (clsx + tailwind-merge) untuk komponen Lightswind
+  src/components/lightswind/button.tsx Komponen Button Lightswind (dipakai halaman login)
   src/ServiceDesign.css              Styling modern layanan dan beranda
+  src/tailwind.css                   Fondasi Tailwind v4 + plugin Lightswind; diimpor terakhir
   src/hooks/useAuth.js                Hook sesi login (useSyncExternalStore)
   src/hooks/useTheme.js               Hook tema aktif (useSyncExternalStore)
   src/pages/LoginPage.jsx             Halaman login khusus administrator
@@ -109,7 +117,7 @@ frontend/
   src/services/themeStore.js          Tema light/dark: persistensi + listener
   src/assets/image/                   Semua gambar aplikasi
   public/media/                       Aset publik tanpa hash (video intro beranda)
-  tests/                              Unit test Node statis (wizard riset/inovasi, gerbang video)
+  tests/                              Unit test Node statis (riset, inovasi, gerbang video, auth-nav, lomba, submission)
 
 backend/
   routes/api.php
@@ -124,6 +132,7 @@ backend/
   app/Http/Controllers/ResearchProposalController.php
   app/Http/Controllers/CompetitionController.php
   app/Http/Controllers/CompetitionRegistrationController.php
+  app/Http/Controllers/InnovationController.php     Inovasi: options/index/show/pdf + CRUD pemilik
   app/Policies/NewsPolicy.php
   app/Policies/ResearchProposalPolicy.php
   app/Policies/CompetitionPolicy.php
@@ -132,6 +141,7 @@ backend/
   app/Models/ResearchProposal.php
   app/Models/Competition.php
   app/Models/CompetitionRegistration.php
+  app/Models/Innovation.php
   app/Models/User.php
   bootstrap/app.php                      throttleApi()
   database/factories/NewsFactory.php
@@ -143,6 +153,9 @@ backend/
   database/migrations/2026_09_07_000000_add_role_to_users_table.php
   database/migrations/2026_09_08_000000_add_verification_fields_to_research_proposals_table.php
   database/migrations/2026_09_09_000000_create_news_table.php
+  database/migrations/2026_09_15_000000_create_innovations_table.php
+  database/migrations/2026_09_23_000000_add_registration_number_to_innovations_table.php
+  database/migrations/2026_09_23_000001_add_regional_agency_to_innovations_table.php
   database/migrations/2026_09_27_000000_add_homepage_thumbnail_to_news_table.php
   database/migrations/2026_09_27_120000_add_is_active_to_users_table.php
   database/migrations/2026_09_29_000000_create_competitions_table.php
@@ -153,6 +166,8 @@ backend/
   tests/Feature/NewsApiTest.php
   tests/Feature/ResearchProposalApiTest.php
   tests/Feature/CompetitionApiTest.php
+  tests/Feature/InnovationApiTest.php
+  tests/Feature/CreateAdminCommandTest.php
   config/auth.php                        Guard default `sanctum`
   config/cors.php
   config/sanctum.php
@@ -182,6 +197,7 @@ backend/
 | `/info-publik` | Alias halaman Dokumen Inovasi |
 | `/info-publik/peneliti` | Tabel publik inovasi, OPD, file profil, dan laporan |
 | `/info-publik/hasil-riset` | Tabel publik hasil riset dan berkas pelaporan |
+| `/lomba` | Alias halaman Pendaftaran lomba |
 | `/lomba/pendaftaran` | Informasi dan status pendaftaran lomba untuk publik |
 | `/admin/lomba` | Daftar/workspace lomba, khusus admin |
 
@@ -393,7 +409,8 @@ Laravel 13 tidak menyediakan limiter `api` bawaan, jadi tanpa definisi ini
 | `news-write` | 20 per menit per user/IP | POST/PUT/DELETE berita admin |
 | `competition-write` | 15 per menit per user/IP | POST/PUT/DELETE lomba admin |
 | `competition-registration` | 5 per menit per IP | Pendaftaran peserta lomba publik |
-| `auth` | 5 per menit per email dan 20 per menit per IP | Register dan login |
+| `administrator-write` | 10 per menit per user/IP | POST/PUT/PATCH administrator (khusus superadmin) |
+| `auth` | 5 per menit per email dan 20 per menit per IP | Login (`/api/auth/login`); tidak ada register |
 
 ## 7. API Proposal
 
@@ -539,7 +556,7 @@ Jangan mengubahnya menjadi HTML mentah tanpa sanitasi, karena kolom `content`
 diisi lewat form admin dan akan menjadi celah XSS.
 
 Hapus berita dari `/admin/berita` memakai dialog in-app `DeleteNewsModal`
-(wrapper `DeleteItemModal`), bukan `window.confirm()`. Tombol `Hapus` membuka
+(wrapper `ConfirmModal`), bukan `window.confirm()`. Tombol `Hapus` membuka
 dialog yang menampilkan judul berita, dan DELETE dikirim setelah tombol
 `Hapus Berita` ditekan. Halaman memakai guard `if (deletingId !== null) return`
 agar klik ganda tidak mengirim DELETE dua kali.
@@ -724,6 +741,11 @@ Semua gambar berada di `frontend/src/assets/image/`:
 - `logo-rumah-brida.webp`: logo putih footer (384px, alpha; 15 KB, pengganti
   `logo_rumah brida.png` 579 KB). Ukuran ekspor sengaja 2x lebar tampil
   (navbar 154px, footer 128px) agar tajam di layar retina.
+- `tenun-sulteng-light.jpg` dan `tenun-sulteng-dark.jpg`: motif kain tenun
+  Sulawesi Tengah. Halaman wizard dan halaman daftar mengimpornya lalu
+  menuliskannya ke custom property inline `--tenun-light`/`--tenun-dark`, yang
+  dipakai `.tenun-bg`/`.tenun-page` di `App.css`. Jangan pindahkan ke
+  `public/`: Vite perlu mem-hash berkas ini seperti aset lain.
 - Aset berita statis (`berita 1.jpeg`, `berita 2.jpeg`) sudah dihapus; gambar
   berita kini diunggah admin ke disk `public` dan dioptimalkan backend.
 
@@ -795,7 +817,7 @@ timer durasi apa pun. Detail yang harus dijaga:
   `.intro-gate:focus { outline: none }`) agar Tab tidak menyasar halaman
   belakang, focus trap pada `FOCUSABLE_SELECTOR`, Escape memanggil
   `onEnter('/')`, gulir halaman dikunci dan dipulihkan (pola sama dengan
-  `DeleteItemModal`), serta `prefers-reduced-motion` mematikan animasi dan
+  `ConfirmModal`), serta `prefers-reduced-motion` mematikan animasi dan
   memakai foto sebagai latar.
 - **Kontrol tunggal adalah tombol Jeda/Putar**, bukan tombol lewati. Video
   berputar terus, jadi WCAG 2.2.2 (Pause, Stop, Hide) mewajibkan kontrol jeda.
@@ -1089,26 +1111,43 @@ berita terlihat; konten dapat menambah tinggi bila diperlukan. Padding konten
 `Background.jpeg` diberi overlay navy dari kiri ke kanan tanpa blur.
 `prefers-reduced-motion` juga memendekkan transisi header.
 
-Verifikasi terakhir navbar glass semua halaman: `npm run lint` bersih, `npm run
-build` sukses, dan 7 asersi CDP lulus pada konfigurasi glass 55%/blur 22px
-(glass di beranda, subhalaman, dark otomatis kaca gelap dari `--surface`,
-tanpa layout shift, reduced-motion 1ms, mobile 390px: glass 24px, tanpa
-overflow horizontal). Skrip uji tersebut sementara dan sudah dihapus, bukan
-bagian repo.
+Verifikasi navbar glass (audit CDP) dijalankan pada konfigurasi **glass 55%**,
+yakni sebelum revisi 25 September menaikkan kadarnya menjadi **85%** seperti
+yang berlaku sekarang. Hasilnya: `npm run lint` bersih, `npm run build` sukses,
+dan 7 asersi CDP lulus (glass di beranda, subhalaman, dark otomatis kaca gelap
+dari `--surface`, tanpa layout shift, reduced-motion 1ms, mobile 390px: glass
+24px, tanpa overflow horizontal). Angka itu **tidak** diulang setelah kenaikan
+ke 85%; jalankan ulang audit CDP bila kadar glass diubah lagi. Skrip uji
+tersebut sementara dan sudah dihapus, bukan bagian repo.
 
 ### Dialog konfirmasi hapus
 
-Logika dialog (fokus trap, scroll lock, klik overlay, Escape) tinggal di
-`DeleteItemModal.jsx` yang generik. `DeleteProposalModal.jsx` dan
-`DeleteNewsModal.jsx` hanyalah wrapper berisi teks: keduanya meneruskan props
-`open`, `isDeleting`, `onCancel`, dan `onConfirm`, judul item yang akan tampil
-dinamis, serta `labelIds` untuk id aria. Untuk kebutuhan hapus baru, buat
-wrapper lain di atas `DeleteItemModal`; jangan menyalin ulang logika dialog.
+Seluruh logika dialog (fokus trap, scroll lock, klik overlay, Escape) tinggal
+di `ConfirmModal.jsx`, satu-satunya dialog konfirmasi destruktif di aplikasi.
+Komponen ini adalah hasil penggabungan dua sistem lama: `DeleteItemModal`
+(rupa ikon amber `Trash2` yang dipakai lima halaman, sekarang jadi acuan) dan
+`ConfirmModal` versi lama (kotak peringatan + target bergaya chip, yang belum
+punya fokus trap). **`DeleteItemModal.jsx` sudah dihapus**; ketiga wrapper di
+bawah `ConfirmModal` hanya berisi teks.
+
+Props `ConfirmModal`: `open`, `title`, `description`, `target` (string judul
+item, atau `null`), `warning`, `confirmLabel`, `deletingLabel`, `isProcessing`,
+`onConfirm`, dan `onCancel`. Tidak ada lagi prop `isDeleting` (kini
+`isProcessing`) maupun `itemTitle` (kini `target`); id aria dibuat sendiri
+dengan `useId()`, jadi `labelIds` tidak dipakai lagi. Untuk kebutuhan hapus
+baru, buat wrapper lain di atas `ConfirmModal`; jangan menyalin ulang logika
+dialog, dan jangan menghidupkan kembali `DeleteItemModal`.
 
 `DeleteProposalModal` dipakai bersama oleh `ResearchResultsPage.jsx` dan
 `ResearchProposalDetailPage.jsx`; judul proposal wajib dinamis dan jika kosong
-tampil `proposal tanpa judul`.
-`DeleteNewsModal` dipakai `AdminNewsPage.jsx` untuk hapus berita.
+`target` bernilai `null` sehingga kalimat tanya tampil tanpa kutipan judul.
+`DeleteNewsModal` dipakai `AdminNewsPage.jsx` untuk hapus berita, dan
+`DeleteCompetitionModal` dipakai `AdminCompetitionsPage.jsx` untuk hapus lomba.
+
+Kelasnya sengaja tetap `.modal-*` supaya aturan CSS, media query mobile, dan
+`prefers-reduced-motion` yang sudah ada langsung berlaku. `.modal-title`
+dulunya hanya dipakai tetapi tidak pernah didefinisikan; sekarang ada di
+`App.css` (19px, `var(--navy-deep)`, margin `0 0 10px`).
 
 Perilaku yang harus dipertahankan:
 
@@ -1120,9 +1159,10 @@ Perilaku yang harus dipertahankan:
   tertutup fokus kembali ke tombol `Hapus` pemicunya.
 - `document.body` dikunci `overflow: hidden` dengan padding kanan sebesar lebar
   scrollbar, lalu dikembalikan ke nilai semula saat dialog ditutup.
-- Selama `isDeleting`, ketiga tombol `disabled`, tombol destruktif menampilkan
-  `.modal-spinner` dan teks `Menghapus...`, serta Escape dan klik overlay
-  diabaikan supaya proses hapus tidak terputus.
+- Selama `isProcessing`, ketiga tombol `disabled`, tombol destruktif
+  menampilkan `.modal-spinner` dan teks dari prop `deletingLabel`
+  (`Menghapus...`), serta Escape dan klik overlay diabaikan supaya proses hapus
+  tidak terputus.
 - Halaman pemanggil memakai guard `if (deletingId !== null) return` (detail:
   `if (isDeleting) return`, AdminNewsPage: pola yang sama) supaya klik ganda
   tidak mengirim DELETE dua kali.
@@ -1131,8 +1171,9 @@ Kelas CSS di `App.css`: `.modal-overlay`, `.modal-card`, `.modal-close`,
 `.modal-icon`, `.modal-title`, `.modal-description`, `.modal-target`,
 `.modal-warning`, `.modal-actions`, `.modal-button`, `.modal-button.is-danger`,
 dan `.modal-spinner`. Keyframes `modal-fade`, `modal-pop`, dan `modal-spin`.
-Modal memakai CSS biasa dengan token warna yang sudah ada, bukan Tailwind; merah
-hanya dipakai untuk ikon sampah, tombol destruktif, dan kotak peringatan. Pada
+Modal memakai CSS biasa dengan token warna yang sudah ada dan **tidak** memakai
+utility Tailwind, sekalipun Tailwind tersedia di proyek; merah hanya dipakai
+untuk ikon sampah, tombol destruktif, dan kotak peringatan. Pada
 lebar maksimal 760px `.modal-actions` menjadi `column-reverse` dan tombol
 melebar penuh, sehingga `Hapus Proposal` berada di atas `Batal`.
 `prefers-reduced-motion: reduce` mematikan animasi overlay/kartu dan
@@ -1142,7 +1183,8 @@ Verifikasi dialog berita setelah pemisahan komponen: `npm run lint` bersih,
 `npm run build` sukses, dan alur diuji langsung di Chrome headless (CDP) dengan
 39 asersi lulus: buka/tutup via empat cara (Hapus lalu Escape, Hapus lalu X,
 Hapus lalu klik overlay, klik di dalam kartu tidak menutup), focus trap,
-scroll lock, pengembalian fokus, state `isDeleting` (DELETE diperlambat lewat
+scroll lock, pengembalian fokus, state hapus berjalan (kini prop `isProcessing`,
+dulu `isDeleting`; DELETE diperlambat lewat
 intersepsi Fetch; Escape dan overlay diabaikan), dua penghapusan nyata lewat
 dialog, serta tata letak 390px (column-reverse, tombol melebar penuh, tanpa
 overflow horizontal). Verifikasi dialog proposal sebelumnya: alur serupa diuji
@@ -1152,6 +1194,134 @@ dari Draft Saya, Hasil Riset, dan halaman detail yang mengarahkan ke
 mengukur geometri kartu, dan target tombol `Hapus` berdasarkan judul baris uji,
 bukan indeks daftar. Akun dan berita uji sudah dihapus; baris asli hasil
 seeder diverifikasi utuh. Skrip uji sementara sudah dihapus, bukan bagian repo.
+
+### Kartu Akses Cepat (beranda)
+
+`HeroSection.jsx` merender blok `#layanan-publik` tepat setelah hero, berisi
+`QUICK_ACCESS_LINKS` (4 layanan) yang dipetakan menjadi `QuickAccessCard`. Ini
+kartu **navigasi**, jadi setiap kartu tetap satu `<a>`; sorotan kursor ditumpuk
+lewat pseudo-element, bukan clone isi kartu seperti komponen asli Lightswind
+yang akan menggandakan anchor dan tab order.
+
+- Tata letak sekarang **band penuh**, bukan kartu mengambang. Perubahan dari
+desain lama: `.service-access` memakai `padding: 88px 0 0` dan latar `var(--bg)`
+  (dulu `margin-top: -46px` sehingga menumpuk hero), `.service-access-shell`
+  `display: block` (dulu grid `200px 1fr` berbingkai), dan `hero-content`
+  memakai `padding-block: 94px 72px` (dulu `94px 112px`). Judul band naik ke
+  28px (24px tablet, 21px mobile) dengan label kicker di baris sendiri.
+- `.service-access-heading` memuat kicker `Akses Cepat`, `<h2>` unik, dan
+  `.service-access-count` ("4 layanan") yang dihitung dari
+  `QUICK_ACCESS_LINKS.length` — jangan menulis angkanya manual.
+- Grid kartu: 4 kolom desktop, 2 kolom ≤1023px, 1 kolom ≤480px; tinggi minimum
+  152px, 136px, 128px, lalu `0` di layar sempit.
+- Sorotan mengikuti kursor: `QuickAccessCard` menulis `--glow-x`/`--glow-y` ke
+  elemen lewat `requestAnimationFrame` (bukan `useState`), jadi pointer bergerak
+tidak memicu re-render. Handler dilewati bila `event.pointerType === 'touch'`,
+dan `@media (hover: none)` mematikan `::before`.
+- Garis aksen amber 2px di tepi atas (`.service-access-card::after`, `scaleX`)
+  muncul saat hover **dan** `:focus-visible`.
+- Token khusus di `App.css`: `--card-glow`, `--card-glow-soft`, dan
+  `--card-accent-fade`, dengan nilai dark yang dinaikkan agar tetap terlihat di
+  atas surface gelap. Jangan menaruh nilai amber langsung di `ServiceDesign.css`.
+- `prefers-reduced-motion: reduce` mematikan transform, menyembunyikan
+  `::before`, dan menetapkan `::after` `scaleX(1)` supaya fokus tidak berkedip.
+
+### Tailwind CSS v4 dan Lightswind
+
+Tailwind dan Lightswind adalah **satu-satunya dependency UI yang disetujui**
+selain pustaka yang sudah lama dipakai. Menambah dependency lain tetap butuh
+izin eksplisit user (Bagian 16.2).
+
+File yang membentuk integrasi ini:
+
+| File | Peran |
+|---|---|
+| `frontend/vite.config.js` | Plugin `@tailwindcss/vite` dan alias `@` → `src` (dipakai import `@/lib/utils` di komponen Lightswind) |
+| `frontend/src/tailwind.css` | Fondasi: `@layer theme, base, components, utilities`, import `tailwindcss/theme.css` (layered) + `tailwindcss/utilities.css` (unlayered), `@custom-variant dark`, `@plugin 'lightswind/plugin'`, jembatan token `@theme`, override `--lw-primary-color`, perbaikan `border-color` |
+| `frontend/src/main.jsx` | Mengimpor `./tailwind.css` **terakhir**, setelah `./index.css` dan `App.jsx` |
+| `frontend/src/lib/utils.ts` | `cn()` = `twMerge(clsx(...))` |
+| `frontend/src/components/lightswind/button.tsx` | Komponen `Button`; saat ini hanya dipakai `LoginPage.jsx` |
+
+Keputusan yang harus dipertahankan:
+
+- **Jangan ganti ke `@import "tailwindcss"`.** Itu menarik preflight yang akan
+  menggeser seluruh layout legacy di `App.css` / `ServiceDesign.css`. Yang
+  diimpor hanya `theme.css` dan `utilities.css`.
+- **`utilities.css` sengaja unlayered** agar utility Tailwind menang saat
+  specificity seri terhadap CSS legacy. Konsekuensinya dibahas di sub-bagian
+  berikutnya.
+- **Token dark dijembatani dua penanda.** Lightswind menulis aturannya sebagai
+  `.dark ...`, sedangkan proyek memakai `data-theme` di `<html>`. Inline script
+  `frontend/index.html` dan `themeStore.applyTheme()` menulis keduanya
+  (`dataset.theme` + `classList.toggle('dark', ...)`) supaya tidak ada kilatan
+  token terang di paint pertama maupun saat toggle. Jangan membuat jalur ketiga.
+- **`--border` dan `--muted` jangan dipetakan lewat `hsl(var(--...))`.** Nilai
+  legacy keduanya HEX, sehingga `hsl(#e5e7eb)` invalid dan utility-nya mati
+  diam-diam. `@theme` memetakan langsung ke variabel legacy.
+- **Override `--lw-primary-color` wajib unlayered**, bukan di dalam `@theme`:
+  plugin menulisnya di `@layer base` (menang atas `theme`), jadi versi `@theme`
+  kalah dan tombol Lightswind kembali hitam.
+- **Perbaikan border hanya untuk `.custom-card` dan `.btn-3d-outline`.**
+  `.border` dan variannya sengaja tidak ditambal: Tailwind menulis border tanpa
+  warna sehingga mewarisi `currentColor`, dan menambalnya unlayered akan
+  mengalahkan utility warna seperti `border-red-500` di kemudian hari.
+- **`Button` dipakai dengan `variant="unstyled"` dan `size="unstyled"`.** Perlu
+  diketahui: "unstyled" **tidak** menghapus kelas dasar (`rounded-md`, `text-sm`,
+  `font-medium`). Karena itu `LoginPage.jsx` menimpanya lewat `className`
+  (`rounded-[8px] font-[750] text-[13.5px]`) dan `cn()`/`tailwind-merge` yang
+  membuang konflik. Jangan hapus penimpaan itu tanpa memeriksa rupa tombol.
+
+Keterbatasan yang sudah diketahui:
+
+- `lightswind` berada di `devDependencies` padahal `@plugin 'lightswind/plugin'`
+  dibutuhkan saat **build**. `npm ci` biasa aman; `npm ci --omit=dev` lalu
+  `vite build` akan gagal. Pindahkan ke `dependencies` bila deployment memakai
+  mode production-only.
+- `button.tsx` dan `lib/utils.ts` adalah TypeScript **tanpa `tsconfig`**, jadi
+  hanya di-transpile esbuild tanpa type-checking. ESLint juga tidak memeriksa
+  berkas `.ts(x)` dengan konfigurasi sekarang.
+- Prop `asChild` pada `Button` Lightswind **bukan** Slot sungguhan: ia membungkus
+  anak dengan `<span>` alih-alih meneruskan props/href. Jangan pakai pada tautan.
+
+### Tabrakan nama kelas dengan utility Tailwind
+
+`frontend/src/tailwind.css` mengimpor `tailwindcss/utilities.css` **unlayered**
+dan dimuat terakhir di `main.jsx`, jadi utility Tailwind menang atas CSS legacy
+di `App.css` / `ServiceDesign.css` saat specificity seri. Konsekuensinya: kelas
+legacy yang **kebetulan sama** dengan nama utility akan tertimpa diam-diam.
+
+Kasus nyata yang pernah terjadi: `.container` legacy (lebar 1120px) kalah oleh
+utility `.container` bawaan Tailwind, sehingga `max-width` mengikuti breakpoint
+Tailwind (768px di 640–1023px, 1024px di 1024–1279px, 1280px di ≥1280px).
+Akibatnya seluruh situs menyempit — bukan hanya satu komponen — dan paling
+kentara di 961–1023px tempat kartu "Akses Cepat" terjepit.
+
+Aturan:
+
+- Kelas layout milik proyek dinamai spesifik, bukan nama utility. Kontainer
+  halaman memakai `.site-container` (didefinisikan di `App.css`), bukan
+  `.container`.
+- Sebelum memakai nama kelas baru di JSX, pastikan nama itu bukan utility
+  Tailwind (mis. `container`, `flex`, `grid`, `rounded`, `shadow`, `border`,
+  `block`, `hidden`, `static`, `fixed`, `relative`, `absolute`, `table`,
+  `inline`, `contents`, `isolate`, `visible`, `truncate`, `uppercase`).
+- Sapuan otomatis yang dipakai saat perbaikan ini: bandingkan himpunan kelas
+  legacy (dari `.css` proyek) dengan himpunan nama utility di CSS hasil build,
+  lalu cari irisannya. Saat itu hasilnya tepat satu nama: `container`.
+- Jangan menyelesaikannya dengan membungkus seluruh `App.css` ke `@layer`,
+  karena itu mengubah prioritas semua aturan legacy sekaligus (blast radius
+  seluruh situs). Rename satu kelas jauh lebih terbatas dan mudah diverifikasi.
+- Rename ke `.site-container` **sudah diterapkan menyeluruh**: `Header.jsx`,
+  `Footer.jsx`, `HeroSection.jsx`, `NewsSection.jsx`, `NewsDetailPage.jsx`,
+  `AdminDashboardPage.jsx`, `AdminNewsPage.jsx`, `AdminCompetitionsPage.jsx`,
+  `ResearchProposalDetailPage.jsx`, dan `App.css` (termasuk media query ≤760px
+  dan ≥1600px). Tidak boleh ada lagi token kelas `container` maupun rule
+  `.container` di CSS proyek.
+- Kelas layout lain yang **mengandung** kata container tetap aman karena itu
+  nama kelas yang berbeda: `.competition-container`, `.news-admin-container`,
+  `.administrator-container`, `.if-container`, `.news-archive-container`,
+  `.public-info-container`, `.research-results-container`, dan
+  `.proposal-detail-container`. Jangan ikut me-rename hanya demi keseragaman.
 
 ## 10. Menjalankan Lokal
 
@@ -1217,7 +1387,10 @@ test tidak pernah menyentuh MySQL `Rumah_brida`. Karena itu ekstensi PHP
 gagal dengan "could not find driver".
 
 Feature test yang tersedia: `tests/Feature/AuthApiTest.php`,
-`tests/Feature/NewsApiTest.php`, dan `tests/Feature/ResearchProposalApiTest.php`.
+`tests/Feature/AdministratorApiTest.php`, `tests/Feature/NewsApiTest.php`,
+`tests/Feature/ResearchProposalApiTest.php`, `tests/Feature/InnovationApiTest.php`,
+`tests/Feature/CompetitionApiTest.php`, `tests/Feature/CreateAdminCommandTest.php`, dan
+`tests/Feature/CreateSuperAdminCommandTest.php`.
 Dua test di file proposal sengaja
 memakai header `Authorization: Bearer` asli, bukan `Sanctum::actingAs`, karena
 `actingAs` menyetel user pada guard default sehingga bug guard tidak terdeteksi.
@@ -1240,8 +1413,10 @@ tersedia. Test berita memakai `Storage::fake('public')` karena gambar
 berita ada di disk `public`, berbeda dengan PDF proposal.
 
 Test regresi frontend Node (statis, tanpa browser) berjalan lewat `npm test`
-di `frontend/` dan mencakup `tests/riset-wizard.test.mjs`,
-`tests/inovasi-wizard.test.mjs`, dan `tests/intro-gate.test.mjs`. Perubahan
+di `frontend/` dan mencakup enam berkas: `tests/riset-wizard.test.mjs`,
+`tests/inovasi-wizard.test.mjs`, `tests/intro-gate.test.mjs`,
+`tests/auth-navigation.test.mjs`, `tests/competition-management.test.mjs`, dan
+`tests/submission.test.mjs`. Perubahan
 visual gerbang video wajib tetap menjaga seluruh assertion di
 `tests/intro-gate.test.mjs`; bila markup/CSS gerbang memang berubah sesuai
 spesifikasi, perbarui assertion-nya, bukan menghapusnya.
@@ -1321,7 +1496,8 @@ Remote: `https://github.com/EsarFauzan/Rumah_Brida.git`.
   pagination dan `DeleteProposalModal`), dan
   `feat/news-admin-api` (berita berbasis database dan kelola berita admin,
   masuk lewat pull request #1), `feat/dialog-hapus-berita` (dialog hapus
-  berita in-app lewat `DeleteItemModal`/`DeleteNewsModal`), dan
+  berita in-app lewat `DeleteItemModal`/`DeleteNewsModal` — komponen generiknya
+  kini bernama `ConfirmModal`), dan
   `feat/optimasi-gambar` (logo WebP dan optimasi upload gambar berita dengan
   GD; dibuat bertumpuk di atas branch dialog, sehingga merge harus berurutan),
   dan `feat/theme-toggle` (toggle light/dark dengan tema global `data-theme`,
@@ -1499,9 +1675,10 @@ menjalankan perintah yang relevan dengan scope perubahan:
 - Identitas visual: navy–putih–kuning, token light/dark, radius panel/kontrol
   maks 8px, kontras teks ≥ 4.5, target sentuh ≥ 44px, `prefers-reduced-motion`
   mematikan motion yang tidak esensial (Bagian 9; changelog 12C–12K).
-- Konfirmasi hapus: pakai `DeleteItemModal` (atau wrapper
+- Konfirmasi hapus: pakai `ConfirmModal` (atau wrapper
   `DeleteProposalModal`/`DeleteNewsModal`/`DeleteCompetitionModal`), JANGAN
-  `window.confirm()` (Bagian 5, 7B, 7C; changelog 12L).
+  `window.confirm()` (Bagian 5, 7B, 7C; changelog 12L). `DeleteItemModal` sudah
+  dihapus dan tidak boleh dihidupkan kembali.
 - Font: self-host via `@fontsource`; JANGAN ganti ke Google Fonts CDN
   (Bagian 9 sub-bagian "Tipografi").
 - Tidak menambah dependency tanpa izin eksplisit user. Tidak mengarang
@@ -1515,7 +1692,7 @@ menjalankan perintah yang relevan dengan scope perubahan:
 - Branching langsung ke `main`, atau `git commit -m "..."` tanpa pesan yang
   menjelaskan ruang lingkup dan verifikasi (Bagian 13).
 - Menyimpan `backend/.env`, token Sanctum, atau credential lain ke Git.
-- Menyalin ulang logika `DeleteItemModal` ke komponen baru — buat wrapper.
+- Menyalin ulang logika `ConfirmModal` ke komponen baru — buat wrapper.
 - Mengganti token `var(--navy)` di komponen footer/CTA yang seharusnya tetap
   di dark untuk kontras (Bagian 9 "Theme toggle").
 
@@ -1533,6 +1710,7 @@ sesuai konteks. Path ditulis relatif terhadap root repo kecuali disebut lain.
 | `frontend/src/App.css` dan `frontend/src/ServiceDesign.css` | Setiap perubahan styling; cek `data-theme` light/dark token. |
 | `docs/agents/workflows.md` | Hanya bila task masuk kategori 19.2/19.3 (redesign UI/UX besar atau backend/API/DB). |
 | `docs/agents/history/changelog-2026.md` | Hanya bila mengerjakan modul 12B–12Z (wizard, tenun, beranda, berita, lomba, auth). |
+| `docs/agents/ui-reference-libraries.md` | Hanya bila pekerjaan UI/UX mempertimbangkan komponen atau animasi pihak ketiga: mengevaluasi/mengadopsi komponen Lightswind, React Bits, Animata, atau Hover.dev, atau menimbang dependency animasi baru (Framer Motion, GSAP, Three.js). Bukan untuk styling rutin yang cukup memakai pola internal proyek. |
 
 | `backend/.env.example` | Setiap perubahan konfigurasi backend (jangan tulis ke `.env`). |
 | `backend/database/migrations/` | Setiap perubahan skema database; jangan hapus migration lama. |
