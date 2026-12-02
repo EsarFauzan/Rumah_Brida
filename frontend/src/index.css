@@ -1,3 +1,4 @@
+/* @plugin 'lightswind/plugin' — didaftarkan di tailwind.css, jangan tambah di sini */
 :root {
   font-family: 'Inter Variable', Inter, "Segoe UI", Arial, sans-serif;
   color: var(--text-primary, #101828); background: var(--bg, #fff); font-synthesis: none; text-rendering: optimizeLegibility;

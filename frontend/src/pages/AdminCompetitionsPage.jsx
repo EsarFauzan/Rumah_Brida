@@ -68,7 +68,7 @@ function AdminCompetitionsPage() {
   }, [isAdministrator, page, reload, search, statusFilter, token])
 
   if (!isAdministrator) {
-    return <section className="research-results-page"><div className="container results-state is-error">Daftar lomba hanya dapat diakses oleh admin.</div></section>
+    return <section className="research-results-page"><div className="site-container results-state is-error">Daftar lomba hanya dapat diakses oleh admin.</div></section>
   }
 
   const resetForm = () => {

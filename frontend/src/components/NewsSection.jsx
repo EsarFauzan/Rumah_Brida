@@ -23,7 +23,7 @@ function NewsSection() {
   return (
     <>
     <section id="berita" className="news-editorial">
-      <div className="container">
+      <div className="site-container">
         <header className="news-editorial-heading">
           <div>
             <span>Publikasi terkini</span>
@@ -58,7 +58,7 @@ function NewsSection() {
       </div>
     </section>
     <section className="home-closing-cta" aria-labelledby="home-closing-title">
-      <div className="container home-closing-inner">
+      <div className="site-container home-closing-inner">
         <div>
           <p>Layanan aspirasi publik</p>
           <h2 id="home-closing-title">Suara Anda ikut membangun Sulawesi Tengah.</h2>

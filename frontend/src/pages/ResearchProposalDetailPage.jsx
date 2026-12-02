@@ -53,8 +53,8 @@ function ResearchProposalDetailPage({ proposalId }) {
     }
   }
 
-  if (isLoading) return <section className="proposal-detail-page"><div className="container results-state">Memuat detail proposal...</div></section>
-  if (error && !proposal) return <section className="proposal-detail-page"><div className="container results-state is-error">{error}</div></section>
+  if (isLoading) return <section className="proposal-detail-page"><div className="site-container results-state">Memuat detail proposal...</div></section>
+  if (error && !proposal) return <section className="proposal-detail-page"><div className="site-container results-state is-error">{error}</div></section>
 
   return (
     <section className="proposal-detail-page">

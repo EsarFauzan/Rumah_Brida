@@ -115,7 +115,7 @@ function IntroVideoGate({ onEnter }) {
     gateRef.current?.focus()
   }, [])
 
-  // Kunci gulir halaman di belakang gerbang, pola sama dengan DeleteItemModal.
+  // Kunci gulir halaman di belakang gerbang, pola sama dengan ConfirmModal.
   useEffect(() => {
     const { body, documentElement } = document
     const previousOverflow = body.style.overflow

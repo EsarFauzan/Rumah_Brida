@@ -5,7 +5,7 @@ import { FaFacebookF, FaInstagram, FaTiktok, FaYoutube } from 'react-icons/fa6'
 function Footer() {
   return (
     <footer className="site-footer footer-modern" id="lapor">
-      <div className="container footer-grid">
+      <div className="site-container footer-grid">
         <div className="footer-about">
           <div className="footer-brand"><img src={logoRumahBrida} alt="Rumah BRIDA Sulawesi Tengah" /></div>
           <p>Pusat informasi dan layanan Badan Riset dan Inovasi Daerah.</p>
@@ -33,7 +33,7 @@ function Footer() {
           </div>
         </div>
       </div>
-      <div className="footer-bottom"><div className="container footer-bottom-inner"><span>&copy; 2026 BRIDA Provinsi Sulawesi Tengah</span><a href="/admin/login">Login Admin</a></div></div>
+      <div className="footer-bottom"><div className="site-container footer-bottom-inner"><span>&copy; 2026 BRIDA Provinsi Sulawesi Tengah</span><a href="/admin/login">Login Admin</a></div></div>
     </footer>
   )
 }

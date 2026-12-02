@@ -41,6 +41,10 @@
   --btn-primary-text: #ffffff;
 
   --focus-tint: #fff9e6;
+  /* Sorotan kartu akses cepat: radial mengikuti kursor + fade garis aksen. */
+  --card-glow: rgba(246, 200, 75, .22);
+  --card-glow-soft: rgba(246, 200, 75, .06);
+  --card-accent-fade: rgba(246, 200, 75, .32);
   --focus-ring: #356896;
   --focus-ring-shadow: rgba(53, 104, 150, .12);
   --link-hover: #245b91;
@@ -120,6 +124,10 @@
   --btn-primary-text: #0b2347;
 
   --focus-tint: rgba(240, 198, 74, 0.12);
+  /* Sorotan kartu: di dark amber dinaikkan agar tetap terlihat di atas surface gelap. */
+  --card-glow: rgba(240, 198, 74, .20);
+  --card-glow-soft: rgba(240, 198, 74, .05);
+  --card-accent-fade: rgba(240, 198, 74, .30);
   --focus-ring: #6f9fd8;
   --focus-ring-shadow: rgba(111, 159, 216, 0.16);
   --link-hover: #9cc1ea;
@@ -177,7 +185,7 @@ body {
 h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-action, .account-menu-link, .account-menu-logout, .mobile-account-actions a, .primary-form-link, .secondary-form-link, .results-header > a, .proposal-detail-actions a { font-family: var(--font-display); }
 
 .site-shell { min-height: 100vh; background: var(--bg); }
-.container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+.site-container { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
 
 .site-header {
   position: sticky; top: 0; z-index: 50; width: 100%; height: var(--header-height); margin-inline: auto;
@@ -333,7 +341,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .primary-button { min-height: 46px; padding: 0 20px; gap: 8px; border-radius: 4px; font-size: 14px; }
 .news-section { position: relative; overflow: hidden; padding: 48px 0 72px; background: var(--bg-soft); }
 .news-section::before { content: ''; position: absolute; top: 180px; right: -7%; bottom: 0; width: 52%;  background: linear-gradient(90deg, var(--bg-soft) 0%, color-mix(in srgb, var(--bg-soft) 20%, transparent) 55%), url('./assets/image/Background.jpeg') center 62% / cover no-repeat; opacity: .18; }
-.news-section > .container { position: relative; z-index: 1; }
+.news-section > .site-container { position: relative; z-index: 1; }
 .section-heading { text-align: center; }
 .section-heading h2 { margin: 0; color: var(--ink); font-size: 31px; line-height: 1.25; }
 .section-heading p { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
@@ -465,7 +473,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 
 .article-page { background: var(--bg-soft); }
 .breadcrumb { border-bottom: 1px solid var(--border-soft); background: var(--surface); }
-.breadcrumb .container { min-height: 48px; display: flex; align-items: center; gap: 9px; color: var(--text-faint); font-size: 12px; }
+.breadcrumb .site-container { min-height: 48px; display: flex; align-items: center; gap: 9px; color: var(--text-faint); font-size: 12px; }
 .breadcrumb a { color: var(--text-faint); text-decoration: none; }
 .breadcrumb a:hover { color: var(--navy); }
 .breadcrumb span[aria-current='page'] { max-width: 280px; overflow: hidden; color: var(--navy); text-overflow: ellipsis; white-space: nowrap; }
@@ -1051,9 +1059,14 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .modal-close:hover:not(:disabled) { color: var(--navy-deep); background: var(--surface-hover); }
 .modal-close:disabled { cursor: wait; opacity: .5; }
 .modal-icon { width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 17px; color: var(--danger); background: var(--amber-tint); border-radius: 50%; }
+/* Sebelumnya kelas ini dipakai DeleteItemModal tapi TIDAK pernah didefinisikan,
+   sehingga judul modal mewarisi <h2> polos (margin bawaan, tanpa warna/ukuran).
+   font-family sudah datang dari aturan global `h1, h2, h3` di atas. */
+.modal-title { margin: 0 0 10px; color: var(--navy-deep); font-size: 19px; font-weight: 750; line-height: 1.3; }
 .modal-description { margin: 0 0 14px; color: var(--text-secondary); font-size: 14px; line-height: 1.6; }
 .modal-target { overflow-wrap: anywhere; color: var(--navy-deep); font-weight: 700; }
-.modal-warning { margin: 0 0 24px; padding: 11px 14px; color: var(--danger-strong); background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: 5px; font-size: 12px; line-height: 1.55; }
+.modal-warning { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 24px; padding: 11px 14px; color: var(--danger-strong); background: var(--danger-bg); border: 1px solid var(--danger-line); border-radius: 5px; font-size: 12px; line-height: 1.55; text-align: left; }
+.modal-warning svg { flex: none; margin-top: 1px; color: var(--danger); }
 .modal-actions { display: flex; justify-content: center; gap: 10px; }
 .modal-button { flex: 1 1 0; min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; color: var(--navy); background: var(--surface); border: 1px solid var(--action-border); border-radius: 4px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease; }
 .modal-button:hover:not(:disabled) { color: var(--navy-deep); background: var(--surface-hover); border-color: var(--navy); }
@@ -1109,7 +1122,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 }
 
 @media (max-width: 760px) {
-  .container { width: min(100% - 32px, 1120px); }
+  .site-container { width: min(100% - 32px, 1120px); }
   :root { --header-height: 68px; }
   .site-header.is-scrolled { width: calc(100% - 24px); border-radius: 24px; padding: 0 14px; }
   .site-header.is-scrolled .brand img { width: auto; height: 44px; }
@@ -1938,7 +1951,7 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 }
 
 @media (min-width: 1600px) {
-  .container {
+  .site-container {
     width: min(1400px, calc(100% - 80px));
   }
 

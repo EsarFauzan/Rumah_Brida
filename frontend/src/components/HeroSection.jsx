@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, Lightbulb, Microscope, Newspaper, Trophy } from 'lucide-react'
+import { ArrowDown, ArrowRight, Lightbulb, Microscope, Newspaper, Trophy } from 'lucide-react'
 import api from '../services/api'
+import QuickAccessCard from './QuickAccessCard'
 
 function AnimatedStat({ value }) {
   const [displayValue, setDisplayValue] = useState(0)
@@ -33,6 +34,33 @@ function AnimatedStat({ value }) {
   return displayValue.toLocaleString('id-ID')
 }
 
+const QUICK_ACCESS_LINKS = [
+  {
+    href: '/info-publik/hasil-riset',
+    title: 'Hasil Riset',
+    description: 'Akses hasil dan berkas pelaporan riset',
+    icon: <Microscope size={20} aria-hidden="true" />,
+  },
+  {
+    href: '/info-publik/peneliti',
+    title: 'Dokumen Inovasi',
+    description: 'Lihat profil dan laporan inovasi daerah',
+    icon: <Lightbulb size={20} aria-hidden="true" />,
+  },
+  {
+    href: '/lomba/pendaftaran',
+    title: 'Pendaftaran Lomba',
+    description: 'Periksa informasi dan periode pendaftaran',
+    icon: <Trophy size={20} aria-hidden="true" />,
+  },
+  {
+    href: '/berita',
+    title: 'Berita & Kegiatan',
+    description: 'Ikuti kabar terbaru Rumah BRIDA',
+    icon: <Newspaper size={20} aria-hidden="true" />,
+  },
+]
+
 function HeroSection() {
   const [stats, setStats] = useState({ research: null, innovation: null })
 
@@ -57,7 +85,7 @@ function HeroSection() {
   return (
     <>
     <section id="beranda" className="hero-section">
-      <div className="container hero-content">
+      <div className="site-container hero-content">
         <div className="hero-copy">
           <p className="section-kicker">Portal Resmi</p>
           <h1>Selamat Datang<br /><span>di Rumah BRIDA</span></h1>
@@ -81,21 +109,21 @@ function HeroSection() {
       </div>
     </section>
     <section id="layanan-publik" className="service-access" aria-labelledby="service-access-title">
-      <div className="container service-access-shell">
+      <div className="site-container service-access-shell">
         <header className="service-access-heading">
           <p>Akses Cepat</p>
           <h2 id="service-access-title">Temukan informasi yang Anda perlukan</h2>
+          <span className="service-access-count">{QUICK_ACCESS_LINKS.length} layanan</span>
         </header>
         <nav className="service-access-inner" aria-label="Layanan informasi publik">
-          <a href="/info-publik/hasil-riset"><span className="service-access-icon"><Microscope size={20} aria-hidden="true" /></span><span><strong>Hasil Riset</strong><small>Akses hasil dan berkas pelaporan riset</small></span><ArrowUpRight className="service-arrow" size={17} aria-hidden="true" /></a>
-          <a href="/info-publik/peneliti"><span className="service-access-icon"><Lightbulb size={20} aria-hidden="true" /></span><span><strong>Dokumen Inovasi</strong><small>Lihat profil dan laporan inovasi daerah</small></span><ArrowUpRight className="service-arrow" size={17} aria-hidden="true" /></a>
-          <a href="/lomba/pendaftaran"><span className="service-access-icon"><Trophy size={20} aria-hidden="true" /></span><span><strong>Pendaftaran Lomba</strong><small>Periksa informasi dan periode pendaftaran</small></span><ArrowUpRight className="service-arrow" size={17} aria-hidden="true" /></a>
-          <a href="/berita"><span className="service-access-icon"><Newspaper size={20} aria-hidden="true" /></span><span><strong>Berita &amp; Kegiatan</strong><small>Ikuti kabar terbaru Rumah BRIDA</small></span><ArrowUpRight className="service-arrow" size={17} aria-hidden="true" /></a>
+          {QUICK_ACCESS_LINKS.map((link) => (
+            <QuickAccessCard key={link.href} {...link} />
+          ))}
         </nav>
       </div>
     </section>
     <section className="home-introduction" aria-labelledby="home-introduction-title">
-      <div className="container home-introduction-grid">
+      <div className="site-container home-introduction-grid">
         <header>
           <p className="home-section-label">Rumah BRIDA</p>
           <h2 id="home-introduction-title">Pengetahuan yang bergerak menjadi dampak.</h2>
@@ -105,7 +133,7 @@ function HeroSection() {
           <p>Setiap proses dirancang sebagai jalur yang terbuka: dari gagasan, kolaborasi, hingga hasil yang dapat diakses publik.</p>
         </div>
       </div>
-      <ol className="container research-path" aria-label="Alur kerja Rumah BRIDA">
+      <ol className="site-container research-path" aria-label="Alur kerja Rumah BRIDA">
         <li><span>01</span><div><strong>Riset</strong><p>Menghimpun kajian dan bukti untuk menjawab kebutuhan strategis daerah.</p></div></li>
         <li><span>02</span><div><strong>Kolaborasi</strong><p>Menghubungkan peneliti, pemerintah daerah, dan para pemangku kepentingan.</p></div></li>
         <li><span>03</span><div><strong>Implementasi</strong><p>Mendorong hasil riset menjadi kebijakan dan inovasi yang dapat diterapkan.</p></div></li>

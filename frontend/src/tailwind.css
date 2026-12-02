@@ -1,0 +1,126 @@
+/*
+ * Fondasi Tailwind CSS v4 untuk proyek Rumah Brida.
+ *
+ * Sengaja TIDAK memakai `@import "tailwindcss"` karena itu menarik
+ * preflight (reset global) yang akan menggeser seluruh layout legacy di
+ * App.css / ServiceDesign.css. Kita impor hanya dua bagian:
+ *   - theme.css     : token default (warna, spacing, font, breakpoint)
+ *   - utilities.css : generator utility class (px-4, flex, text-sm, ...)
+ *
+ * File ini diimpor TERAKHIR di main.jsx (setelah App.jsx) supaya utility
+ * menang saat specificity seri terhadap CSS legacy yang unlayered.
+ *
+ * Catatan: layer `theme` dipakai untuk token, sedangkan utilities dibiarkan
+ * unlayered agar tidak selalu kalah dari CSS legacy (CSS berlapis selalu
+ * kalah dari CSS tanpa layer).
+ */
+
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css';
+
+/*
+ * Lightswind memakai varian `dark:` berbasis kelas `.dark`, sedangkan proyek
+ * ini menandai tema lewat atribut `data-theme="dark"` di <html>. Varian di
+ * bawah menyambungkan keduanya tanpa mengubah themeStore.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Plugin Lightswind: menyediakan kelas `.btn-3d-*` dan token semantik
+ * (--primary, --ring, --muted-foreground, ...).
+ *
+ * Catatan penting soal `--border` dan `--muted`:
+ * plugin mendefinisikan keduanya sebagai triplet HSL di `@layer base`.
+ * Proyek ini sudah punya `--border` / `--muted` sebagai HEX di App.css yang
+ * UNLAYERED. CSS tanpa layer selalu menang atas CSS berlapis, jadi nilai
+ * legacy otomatis dipertahankan dan tidak perlu diakali.
+ */
+@plugin 'lightswind/plugin';
+
+/*
+ * Jembatan token: utility Tailwind (`bg-primary`, `text-muted-foreground`)
+ * butuh `--color-*` di @theme. Untuk `border` dan `muted` sengaja dipetakan
+ * langsung ke variabel legacy (nilainya warna valid), BUKAN lewat
+ * `hsl(var(--border))` — karena `--border` legacy berisi hex sehingga
+ * `hsl(#e5e7eb)` akan invalid dan utility-nya mati diam-diam.
+ */
+@theme {
+  --color-background: var(--bg);
+  --color-foreground: var(--text-primary);
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: var(--btn-primary-bg);
+  --color-primary-foreground: var(--btn-primary-text);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--text-faint);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: var(--border);
+  --color-input: var(--border-input);
+  --color-ring: hsl(var(--ring));
+
+  --radius-lg: var(--radius);
+}
+
+/*
+ * `.btn-3d-*` memakai `--lw-primary-color`, yang oleh plugin didefinisikan
+ * sebagai `hsl(var(--primary))` dengan `--primary` bawaan = HITAM (0 0% 0%).
+ * Itu bukan navy brand proyek ini.
+ *
+ * Penimpaan ini WAJIB unlayered, bukan di dalam `@theme`: plugin menulis
+ * `--lw-primary-color` di `@layer base`, dan layer `base` menang atas `theme`
+ * (sudah dibuktikan — versi `@theme` kalah, Button tetap hitam).
+ */
+:root {
+  --lw-primary-color: var(--btn-primary-bg);
+  --lw-primary-foreground: var(--btn-primary-text);
+}
+
+/*
+ * Perbaikan bug upstream Lightswind.
+ *
+ * `plugin.js` menulis `border-color: hsl(var(--border))` pada `.border`,
+ * `.border-*`, `.custom-card`, dan `.btn-3d-outline`. Itu mengasumsikan
+ * `--border` berisi triplet HSL ("0 0% 90%"). Di proyek ini `--border`
+ * legacy berisi HEX (#e5e7eb / #223041), sehingga `hsl(#e5e7eb)` tidak valid
+ * dan browser membuang deklarasinya — border jadi transparan/currentColor.
+ *
+ * Override di bawah memakai `var(--border)` apa adanya (warna utuh).
+ *
+ * Cakupannya sengaja SEMPIT: hanya kelas milik plugin. `.border` dan
+ * `.border-t/-b/-l/-r/-x/-y` TIDAK diikutkan, dan itu keputusan sadar:
+ *   - Tailwind v4 menulis `.border{border-style:...;border-width:1px}` tanpa
+ *     warna, jadi border memang seharusnya mewarisi `currentColor`.
+ *   - Deklarasi plugin `border-color:hsl(var(--border))` tidak valid, sehingga
+ *     browser membuangnya dan hasil akhirnya = `currentColor` = perilaku
+ *     default Tailwind. Artinya tidak ada yang rusak, tidak perlu ditambal.
+ *   - Kalau `.border` ikut di-override secara unlayered, ia akan mengalahkan
+ *     utility warna seperti `border-red-500` di kemudian hari. Itu regresi
+ *     yang kita hindari.
+ *
+ * Jadi hanya dua kelas yang butuh perbaikan nyata, karena keduanya memang
+ * berniat menampilkan garis abu-abu dari token.
+ */
+.custom-card {
+  border-color: var(--border);
+}
+
+.btn-3d-outline {
+  border-color: var(--border);
+}

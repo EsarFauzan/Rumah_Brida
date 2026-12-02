@@ -2,7 +2,7 @@ html { scroll-behavior: smooth; }
 .hero-section { min-height: min(650px, calc(100svh - var(--header-height))); isolation: isolate; background: #08284c; }
 .hero-section::before { content: ''; position: absolute; z-index: -2; inset: 0; background: url('./assets/image/Background.jpeg') 50% 52% / cover no-repeat; }
 .hero-section::after { z-index: -1; background: radial-gradient(circle at 84% 13%, rgba(210,231,249,.18), transparent 34%), linear-gradient(90deg, rgba(3,20,39,.97) 0%, rgba(6,37,69,.90) 38%, rgba(10,55,94,.58) 68%, rgba(6,34,62,.28) 100%), linear-gradient(180deg, rgba(5,23,42,.08) 45%, rgba(3,18,35,.72) 100%); }
-.hero-content { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: end; gap: 80px; padding-block: 94px 112px; }
+.hero-content { display: grid; grid-template-columns: minmax(0, 1fr) 190px; align-items: end; gap: 80px; padding-block: 94px 72px; }
 .hero-copy { width: min(100%, 680px); }
 .hero-copy > *, .hero-data { opacity: 0; transform: translateY(12px); animation: heroEntrance 560ms cubic-bezier(.22,.8,.24,1) forwards; }
 .hero-copy > :nth-child(2) { animation-delay: 70ms; }
@@ -23,28 +23,45 @@ html { scroll-behavior: smooth; }
 .hero-primary-action:hover svg { transform: translateY(2px); }
 .hero-secondary-action:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.8); }
 .hero-secondary-action:hover svg { transform: translateX(3px); }
-.hero-primary-action:focus-visible, .hero-secondary-action:focus-visible, .service-access a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.hero-primary-action:focus-visible, .hero-secondary-action:focus-visible, .service-access-card:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 .hero-data { display: grid; align-self: end; padding-left: 26px; border-left: 1px solid rgba(255,255,255,.18); }
 .hero-data > p { margin: 0 0 6px; color: var(--yellow); font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .hero-data > div { padding-block: 15px; border-bottom: 1px solid rgba(255,255,255,.24); }
 .hero-data > div:last-child { border-bottom: 0; }
 .hero-data strong { display: block; color: #fff; font-family: var(--font-display); font-size: 38px; line-height: 1; }
 .hero-data span { color: #d4e0ec; font-size: 12px; }
-.service-access { position: relative; z-index: 2; scroll-margin-top: 90px; margin-top: -46px; background: transparent; }
-.service-access-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); align-items: stretch; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-floating); }
-.service-access-heading { display: flex; justify-content: center; flex-direction: column; padding: 18px 22px; border-right: 1px solid var(--border); }
+.service-access { position: relative; z-index: 2; scroll-margin-top: 90px; padding: 88px 0 0; background: var(--bg); }
+.service-access-shell { display: block; }
+.service-access-heading { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 24px; row-gap: 8px; margin-bottom: 28px; padding-top: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.service-access-heading::before { content: ''; position: absolute; top: 0; left: 0; width: 28px; height: 2px; background: var(--yellow); border-radius: 1px; }
 .service-access-heading p, .home-section-label, .news-editorial-heading > div > span { margin: 0 0 7px; color: var(--accent-amber-ink); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.service-access-heading h2 { margin: 0; color: var(--navy-deep); font-size: 17px; line-height: 1.45; }
-.service-access-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.service-access a { position: relative; min-width: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr) 16px; align-items: center; gap: 10px; padding: 18px 10px; color: var(--navy); text-decoration: none; border: 1px solid transparent; border-radius: var(--radius-md); transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease; }
-.service-access a:hover { background: var(--bg-soft); border-color: var(--border-strong); box-shadow: var(--shadow-sm); transform: translateY(-2px); }
-.service-access-icon { display: grid; width: 40px; height: 40px; place-items: center; color: var(--navy); background: var(--focus-tint); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: background 200ms ease, border-color 200ms ease; }
-.service-access span { min-width: 0; }
-.service-access strong { display: block; font-family: var(--font-display); font-size: 13px; }
-.service-access small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.45; }
-.service-access .service-arrow { transition: transform 180ms ease; }
-.service-access a:hover .service-access-icon { background: var(--surface-hover); border-color: var(--border-strong); }
-.service-access a:hover .service-arrow { transform: translateX(3px); }
+/* Label "Akses Cepat" mengisi baris sendiri; h2 dan jumlah layanan berbagi baris berikutnya.
+   Ditulis setelah aturan label di atas agar margin-nya tidak tertimpa. */
+.service-access-heading > p { flex: 0 0 100%; margin-bottom: 0; }
+.service-access-heading h2 { flex: 1 1 420px; max-width: 640px; margin: 0; color: var(--navy-deep); font-size: 28px; line-height: 1.28; }
+.service-access-count { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.service-access-count::before { content: ''; width: 4px; height: 4px; flex-shrink: 0; background: var(--accent-amber); border-radius: 50%; }
+.service-access-inner { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+
+/* Kartu akses cepat: sorotan mengikuti kursor, garis aksen amber di tepi atas. */
+.service-access-card { --glow-x: 50%; --glow-y: 0%; position: relative; isolation: isolate; display: flex; min-width: 0; min-height: 152px; flex-direction: column; justify-content: flex-start; gap: 16px; padding: 18px; overflow: hidden; color: var(--navy); text-decoration: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease; }
+.service-access-card::before { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(180px circle at var(--glow-x) var(--glow-y), var(--card-glow), var(--card-glow-soft) 46%, transparent 72%); transition: opacity 260ms ease; }
+.service-access-card::after { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--yellow), var(--card-accent-fade)); transform: scaleX(0); transform-origin: left center; transition: transform 280ms cubic-bezier(.22, .8, .24, 1); }
+.service-access-card:hover, .service-access-card:focus-visible { background: var(--surface-hover); border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.service-access-card:hover::before, .service-access-card:focus-visible::before { opacity: 1; }
+.service-access-card:hover::after, .service-access-card:focus-visible::after { transform: scaleX(1); }
+.service-access-top { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.service-access-icon { display: grid; width: 44px; height: 44px; flex-shrink: 0; place-items: center; color: var(--navy); background: var(--focus-tint); border: 1px solid var(--border); border-radius: var(--radius-sm); transition: background 220ms ease, border-color 220ms ease, color 220ms ease; }
+.service-access-card:hover .service-access-icon, .service-access-card:focus-visible .service-access-icon { color: var(--bg); background: var(--navy); border-color: var(--navy); }
+.service-access-copy { position: relative; z-index: 1; display: block; min-width: 0; }
+.service-access-card strong { display: block; color: var(--navy-deep); font-family: var(--font-display); font-size: 16px; line-height: 1.35; text-wrap: balance; }
+.service-access-card small { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.service-access .service-arrow { flex-shrink: 0; color: var(--muted); transition: transform 220ms ease, color 220ms ease; }
+.service-access-card:hover .service-arrow, .service-access-card:focus-visible .service-arrow { color: var(--accent-amber-ink); transform: translate(2px, -2px); }
+/* Perangkat sentuh tidak punya hover: sorotan kursor dimatikan, sisa affordance tetap. */
+@media (hover: none) {
+  .service-access-card::before { display: none; }
+}
 .home-introduction { padding: 112px 0 90px; background: var(--bg); }
 .home-introduction-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); gap: 100px; align-items: end; }
 .home-introduction h2 { max-width: 520px; margin: 0; color: var(--navy-deep); font-size: 40px; line-height: 1.18; }
@@ -330,11 +347,12 @@ html { scroll-behavior: smooth; }
   .hero-content { grid-template-columns: minmax(0, 1fr) 150px; gap: 36px; }
   .hero-content h1 { font-size: 52px; }
   .news-story { grid-template-columns: 100px minmax(0,1fr); gap: 16px; }
-  .service-access-shell { grid-template-columns: 1fr; }
-  .service-access-heading { padding: 16px 18px; border-right: 0; border-bottom: 1px solid var(--border); }
-  .service-access-heading h2 { max-width: 440px; }
+  .service-access { padding-top: 72px; }
+  .service-access-heading { column-gap: 20px; margin-bottom: 24px; }
+  .service-access-heading h2 { flex-basis: 100%; max-width: 560px; font-size: 24px; }
+  .service-access-count { margin-top: 2px; }
   .service-access-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .service-access a { padding: 18px 12px; gap: 11px; }
+  .service-access-card { min-height: 136px; }
   .home-introduction-grid { gap: 56px; }
   .research-path li { grid-template-columns: 1fr; gap: 12px; }
   .footer-modern .footer-grid { gap: 28px; }
@@ -353,17 +371,16 @@ html { scroll-behavior: smooth; }
   .hero-data > div { padding: 10px 14px 0 0; border-bottom: 0; }
   .hero-data > div + div { padding-left: 18px; border-left: 1px solid rgba(255,255,255,.18); }
   .hero-data strong { font-size: 31px; }
-  .service-access { margin-top: -28px; }
-  .service-access-shell { padding: 10px; }
-  .service-access-heading { padding: 14px 0 12px; }
-  .service-access-heading h2 { font-size: 17px; }
+  .service-access { padding-top: 56px; }
+  .service-access-heading { flex-direction: column; align-items: flex-start; row-gap: 6px; margin-bottom: 20px; padding-top: 14px; padding-bottom: 14px; }
+  .service-access-heading > p { flex-basis: auto; }
+  .service-access-heading h2 { flex-basis: auto; font-size: 21px; }
+  .service-access-count { margin-top: 4px; }
   .service-access-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .service-access a, .service-access a:first-child { grid-template-columns: 38px minmax(0, 1fr) 16px; align-content: center; gap: 9px; min-height: 112px; padding: 13px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); }
-  .service-access-icon { width: 38px; height: 38px; }
-  .service-access strong { font-size: 12px; line-height: 1.35; }
-  .service-access small { font-size: 10px; line-height: 1.4; }
-  .service-access a:hover { transform: translateY(-2px); }
-  .service-access small { margin-top: 3px; }
+  .service-access-card { min-height: 128px; gap: 14px; padding: 15px 14px; }
+  .service-access-icon { width: 40px; height: 40px; }
+  .service-access-card strong { font-size: 14px; line-height: 1.35; }
+  .service-access-card small { margin-top: 4px; font-size: 12px; line-height: 1.45; }
   .home-introduction { padding-block: 72px 58px; }
   .home-introduction-grid { grid-template-columns: 1fr; gap: 28px; }
   .home-introduction h2 { font-size: 30px; }
@@ -412,13 +429,17 @@ html { scroll-behavior: smooth; }
   .hero-content h1 { font-size: 34px; }
   .hero-actions > a { width: 100%; }
   .service-access-inner { grid-template-columns: 1fr; }
+  .service-access-card { min-height: 0; }
   .news-story { grid-template-columns: 84px minmax(0,1fr); gap: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-copy > *, .hero-data { opacity: 1; transform: none; animation: none; }
-  .hero-primary-action, .hero-secondary-action, .hero-primary-action svg, .hero-secondary-action svg, .service-access a, .service-access-icon, .service-access .service-arrow, .news-story-image img, .news-story-link::after, .news-story-link svg, .news-archive-link::after, .news-archive-link svg, .home-closing-inner > a, .home-closing-inner > a svg { transition: none; }
-  .hero-primary-action:hover, .hero-secondary-action:hover, .hero-primary-action:hover svg, .hero-secondary-action:hover svg, .service-access a:hover, .service-access a:hover .service-arrow, .news-story-image:hover img, .news-story.is-lead:hover .news-story-image img, .home-closing-inner > a:hover, .home-closing-inner > a:hover svg { transform: none; }
+  .hero-primary-action, .hero-secondary-action, .hero-primary-action svg, .hero-secondary-action svg, .service-access-card, .service-access-card::before, .service-access-card::after, .service-access-icon, .service-access .service-arrow, .news-story-image img, .news-story-link::after, .news-story-link svg, .news-archive-link::after, .news-archive-link svg, .home-closing-inner > a, .home-closing-inner > a svg { transition: none; }
+  .hero-primary-action:hover, .hero-secondary-action:hover, .hero-primary-action:hover svg, .hero-secondary-action:hover svg, .service-access-card:hover, .service-access-card:focus-visible, .service-access-card:hover .service-arrow, .service-access-card:focus-visible .service-arrow, .news-story-image:hover img, .news-story.is-lead:hover .news-story-image img, .home-closing-inner > a:hover, .home-closing-inner > a:hover svg { transform: none; }
+  /* Sorotan kursor tidak bermakna tanpa gerak; matikan agar tidak berkedip saat fokus. */
+  .service-access-card::before { display: none; }
+  .service-access-card::after { transform: scaleX(1); }
 }
 .inovasi-form-main { min-width: 0; }
 .form-status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }

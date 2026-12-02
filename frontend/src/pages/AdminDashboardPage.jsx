@@ -35,7 +35,7 @@ function AdminDashboardPage() {
 
   return (
     <section className="admin-dashboard-page">
-      <div className="container admin-dashboard-shell">
+      <div className="site-container admin-dashboard-shell">
         <header className="admin-dashboard-heading">
           <span>Panel Admin</span>
           <h1>Workspace Rumah BRIDA</h1>

@@ -217,7 +217,7 @@ function Header() {
   return (
     <header className={headerClassName} ref={headerRef}>
       <style>{submenuStyles}</style>
-      <div className="container header-inner">
+      <div className="site-container header-inner">
         <a className="brand" href="/#beranda" aria-label="Rumah Brida - Beranda">
           <img src={theme === 'dark' ? logoRumahBridaDark : logoRumahBrida} alt="Rumah BRIDA Sulawesi Tengah" />
         </a>

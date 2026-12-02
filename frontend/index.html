@@ -18,6 +18,9 @@
           theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
         }
         document.documentElement.dataset.theme = theme
+        // Lightswind menulis aturan dark-nya sebagai `.dark ...`, jadi class ini wajib
+        // ada sedini mungkin agar tidak ada kilatan token terang di paint pertama.
+        document.documentElement.classList.toggle('dark', theme === 'dark')
       })()
     </script>
   </head>

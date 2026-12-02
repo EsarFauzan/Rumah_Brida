@@ -97,7 +97,7 @@ function AdminNewsPage() {
   }, [isAdministrator, page, reload, searchTerm, statusFilter, token])
 
   if (!isAdministrator) {
-    return <section className="research-results-page"><div className="container results-state is-error">Dashboard berita hanya untuk admin.</div></section>
+    return <section className="research-results-page"><div className="site-container results-state is-error">Dashboard berita hanya untuk admin.</div></section>
   }
 
   const resetForm = () => {

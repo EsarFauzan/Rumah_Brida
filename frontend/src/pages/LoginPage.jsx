@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Fingerprint, LockKeyhole, Mail } fr
 import { useState } from 'react'
 import logoRumahBrida from '../assets/image/logo-fix.webp'
 import logoRumahBridaDark from '../assets/image/logo-fix-dark.png'
+import { Button } from '../components/lightswind/button'
 import api from '../services/api'
 import { setSession } from '../services/authStore'
 
@@ -135,14 +136,28 @@ function LoginPage() {
               {errors.password && <small id="login-password-error" className="field-error">{errors.password}</small>}
             </div>
 
-            <button className="admin-login-submit" type="submit" disabled={isSaving}>
+            {/*
+              Lightswind <Button> dipakai di sini sebagai bukti integrasi pada layar
+              nyata. Catatan penting: variant/size "unstyled" TIDAK menghapus kelas
+              dasar komponen (buttonVariants selalu menyertakan rounded-md, text-sm,
+              font-medium), sehingga tanpa penimpaan berikut tampilan tombol legacy
+              ikut bergeser. cn() memakai tailwind-merge, jadi utility di className
+              ini menggantikan kelas dasar yang bentrok dan rupa asli dipertahankan.
+            */}
+            <Button
+              variant="unstyled"
+              size="unstyled"
+              className="admin-login-submit rounded-[8px] font-[750] text-[13.5px]"
+              type="submit"
+              disabled={isSaving}
+            >
               {isSaving ? 'Memverifikasi...' : (
                 <>
                   Masuk
                   <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" className="admin-login-submit-arrow" />
                 </>
               )}
-            </button>
+            </Button>
           </form>
 
           <a className="admin-login-back" href="/">

@@ -226,6 +226,7 @@ function InovasiInfoPage() {
         description="Yakin ingin menghapus data inovasi"
         target={pendingDelete ? `"${pendingDelete.title}"` : ''}
         warning="Tindakan ini tidak bisa dibatalkan. File PDF yang terkait juga akan ikut terhapus."
+        confirmLabel="Hapus Data"
         isProcessing={Boolean(deletingId)}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDelete(null)}

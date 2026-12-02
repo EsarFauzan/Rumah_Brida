@@ -1,17 +1,16 @@
-import DeleteItemModal from './DeleteItemModal'
+import ConfirmModal from './ConfirmModal'
 
 export default function DeleteCompetitionModal({ open, competitionName, isDeleting, onCancel, onConfirm }) {
-  return <DeleteItemModal
+  return <ConfirmModal
     open={open}
-    itemTitle={competitionName ? `lomba ${competitionName}` : null}
+    target={competitionName ? `"lomba ${competitionName}"` : null}
     title="Hapus Lomba?"
     description="Apakah Anda yakin ingin menghapus"
     warning="Data lomba dan file Juknis akan dihapus secara permanen."
     confirmLabel="Hapus Lomba"
     deletingLabel="Menghapus..."
-    isDeleting={isDeleting}
+    isProcessing={isDeleting}
     onCancel={onCancel}
     onConfirm={onConfirm}
-    labelIds={{ title: 'delete-competition-title', description: 'delete-competition-description' }}
   />
 }

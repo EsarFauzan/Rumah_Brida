@@ -23,6 +23,22 @@ function notify() {
   listeners.forEach((listener) => listener())
 }
 
+// Terapkan tema ke <html> lewat DUA penanda sekaligus:
+//  - data-theme="dark"  -> dipakai CSS legacy (App.css/ServiceDesign.css) dan varian `dark:` Tailwind.
+//  - class "dark"       -> dibaca plugin Lightswind, yang menulis aturannya sebagai `.dark .btn-3d-*`
+//                          dan blok token `.dark{...}`. Tanpa class ini seluruh aturan dark
+//                          Lightswind tidak pernah match, sehingga tokennya tertahan di nilai terang.
+// Keduanya disatukan di sini supaya titik init dan titik toggle tidak bisa menyimpang.
+function applyTheme(theme) {
+  if (typeof document === 'undefined') {
+    return
+  }
+
+  const root = document.documentElement
+  root.dataset.theme = theme
+  root.classList.toggle('dark', theme === 'dark')
+}
+
 export function getTheme() {
   return currentTheme
 }
@@ -40,7 +56,7 @@ export function setTheme(theme) {
     // Gagal simpan tidak boleh menggagalkan pergantian tema.
   }
 
-  document.documentElement.dataset.theme = theme
+  applyTheme(theme)
   notify()
 }
 
@@ -54,6 +70,7 @@ export function subscribeTheme(listener) {
   return () => listeners.delete(listener)
 }
 
-if (typeof document !== 'undefined' && !document.documentElement.dataset.theme) {
-  document.documentElement.dataset.theme = currentTheme
-}
+// Selaraskan <html> dengan tema yang sudah dideteksi modul ini. Dipanggil tanpa syarat
+// supaya class `dark` ikut terpasang walau inline script di index.html sudah mengisi
+// data-theme lebih dulu (kalau hanya dijaga `!dataset.theme`, class akan terlewat).
+applyTheme(currentTheme)
