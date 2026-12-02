@@ -1273,10 +1273,13 @@ Keputusan yang harus dipertahankan:
 
 Keterbatasan yang sudah diketahui:
 
-- `lightswind` berada di `devDependencies` padahal `@plugin 'lightswind/plugin'`
-  dibutuhkan saat **build**. `npm ci` biasa aman; `npm ci --omit=dev` lalu
-  `vite build` akan gagal. Pindahkan ke `dependencies` bila deployment memakai
-  mode production-only.
+- **`lightswind` berada di `dependencies`, bukan `devDependencies`.** Paket ini
+  dibawa oleh `@plugin 'lightswind/plugin'` sehingga harus tersedia saat build;
+  dengan `--omit=dev` ia dulu hilang dan build gagal. Jangan pindahkan kembali.
+  Catatan: `vite`, `tailwindcss`, dan `@tailwindcss/vite` tetap di
+  `devDependencies` karena hanya dipakai toolchain build, jadi `npm ci --omit=dev`
+  tetap tidak cukup untuk mem-build apa pun — mode production-only hanya
+  menjamin paket runtime/plugin tidak hilang.
 - `button.tsx` dan `lib/utils.ts` adalah TypeScript **tanpa `tsconfig`**, jadi
   hanya di-transpile esbuild tanpa type-checking. ESLint juga tidak memeriksa
   berkas `.ts(x)` dengan konfigurasi sekarang.

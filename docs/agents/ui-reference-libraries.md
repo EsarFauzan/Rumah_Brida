@@ -60,7 +60,7 @@ sistem styling utama, ditambah token `data-theme` light/dark.
 - **Tailwind CSS v4 sudah terpasang** (`tailwindcss` + `@tailwindcss/vite`). Yang diimpor hanya
   `theme.css` dan `utilities.css` — **tanpa preflight** — dan `tailwind.css` dimuat terakhir di
   `main.jsx`. Tailwind berperan sebagai pelengkap, bukan pengganti CSS legacy.
-- **Lightswind 3.2.5 sudah terpasang** (`lightswind` sebagai devDependency,
+- **Lightswind 3.2.5 sudah terpasang** (`lightswind` di `dependencies`,
   `frontend/src/components/lightswind/`, `@plugin 'lightswind/plugin'` di `tailwind.css`), dengan
   `clsx` + `tailwind-merge` di dependencies untuk helper `cn()` di `frontend/src/lib/utils.ts`.
 - Konsekuensinya: **Lightswind adalah satu-satunya pustaka di dokumen ini yang sudah punya jalur
@@ -92,7 +92,7 @@ sistem styling utama, ditambah token `data-theme` light/dark.
 | Nama | Lightswind UI | Terverifikasi |
 | Alamat | <https://lightswind.com/> | Terverifikasi |
 | Versi yang tertera di footer situs | `v3.2.4` | Terverifikasi |
-| Versi paket npm di proyek | `lightswind@3.2.5` (devDependency) | Terverifikasi dari `package.json` |
+| Versi paket npm di proyek | `lightswind@3.2.5` (dependency produksi) | Terverifikasi dari `package.json` |
 | Pembuat | "A product by MUHILAN and team" | Terverifikasi |
 | Klaim popularitas | "Loved and used by 150k+ developers"; "1.2k/wk" (unduhan npm) | Klaim situs, tidak diverifikasi independen |
 | Model | Copy-paste component library + CLI + MCP server | Terverifikasi |
