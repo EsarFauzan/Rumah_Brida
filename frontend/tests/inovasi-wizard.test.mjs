@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 const source = (path) => readFileSync(new URL(path, import.meta.url), 'utf8')
 const page = source('../src/pages/InovasiInputPage.jsx')
 const css = source('../src/App.css')
+const serviceCss = source('../src/ServiceDesign.css')
 
 test('halaman Input Inovasi memakai wizard empat tahap', () => {
   assert.match(page, /aria-label="Tahapan pengisian"/)
@@ -16,7 +17,7 @@ test('halaman Input Inovasi memakai wizard empat tahap', () => {
 })
 
 test('wizard memetakan Timeline ke tahap 3 dan Berkas Pendukung ke tahap 4', () => {
-  const timelineBlock = page.match(/\{stepIndex === 2 && \([\s\S]*?className="inovasi-grid2 wiz-timeline"[\s\S]*?\n\s*\)\}/)?.[0]
+  const timelineBlock = page.match(/\{stepIndex === 2 && \([\s\S]*?className="inovasi-grid2 wiz-timeline is-wide-last"[\s\S]*?\n\s*\)\}/)?.[0]
   const filesBlock = page.match(/\{stepIndex === 3 && \([\s\S]*?className="inovasi-grid2"[\s\S]*?\n\s*\)\}/)?.[0]
 
   assert.ok(timelineBlock)
@@ -33,10 +34,17 @@ test('Timeline memakai grid dan gaya field yang sama dengan Informasi Utama', ()
   const gridContainers = page.match(/className="inovasi-grid2[^"]*"/g) ?? []
   assert.equal(gridContainers.length, 4)
   assert.match(page, /{stepIndex === 0 && \([\s\S]*?className="inovasi-grid2"[\s\S]*?\n\s*\)\}/)
-  assert.match(page, /{stepIndex === 2 && \([\s\S]*?className="inovasi-grid2 wiz-timeline"[\s\S]*?\n\s*\)\}/)
+  assert.match(page, /{stepIndex === 2 && \([\s\S]*?className="inovasi-grid2 wiz-timeline is-wide-last"[\s\S]*?\n\s*\)\}/)
   assert.doesNotMatch(page, /inovio-timeline-fields/)
   assert.doesNotMatch(css, /inovio-timeline-fields/)
   assert.match(css, /\.wiz-timeline \.inovasi-field input\[type="date"\] \{\s*padding-left: 38px;/)
+})
+
+test('field ketiga di tahap Bentuk Inovasi dan Timeline mengisi baris penuh', () => {
+  assert.match(page, /{stepIndex === 1 && \([\s\S]*?className="inovasi-grid2 is-wide-last"/)
+  assert.match(page, /className="inovasi-grid2 wiz-timeline is-wide-last"/)
+  assert.match(serviceCss, /\.inovasi-grid2\.is-wide-last > :last-child \{ grid-column: 1 \/ -1; \}/)
+  assert.match(serviceCss, /\.inovasi-wizard \.wiz-panel \{ min-height: 0; \}/)
 })
 
 test('wizard tidak lagi memakai sidebar langkah dan panel progress lama', () => {

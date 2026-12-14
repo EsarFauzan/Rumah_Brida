@@ -1,8 +1,9 @@
-import { CalendarDays, ClipboardCheck, FileText, Megaphone, Send } from 'lucide-react'
+import { CalendarDays, ChevronRight, ClipboardCheck, FileText, Megaphone, Send, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 import FieldRequirement from '../components/FieldRequirement'
 import Pagination from '../components/Pagination'
-import ServicePageHeader from '../components/ServicePageHeader'
 import api from '../services/api'
 
 const competitionTypeFallback = ['Lomba untuk ASN', 'Lomba untuk OPD', 'Lomba untuk Masyarakat']
@@ -120,22 +121,33 @@ function CompetitionRegistrationPage() {
     }
   }
 
-  return <section className="competition-page">
-    <ServicePageHeader
-      section="Lomba"
-      title="Pendaftaran Lomba"
-      description="Pilih lomba yang sesuai dan kirim data pendaftaran Anda."
-      total={pagination.total}
-      totalLabel="lomba"
-    />
-    <div className="competition-container">
-      <div className="competition-intro">
+  return <section
+    className="competition-page tenun-page"
+    style={{
+      '--tenun-light': `url(${tenunSultengLight})`,
+      '--tenun-dark': `url(${tenunSultengDark})`,
+    }}
+  >
+    <div className="wiz-head tenun-list-head">
+      <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <ChevronRight size={13} aria-hidden="true" />
+        <span>Lomba</span>
+      </nav>
+      <div className="tenun-list-head-row">
         <div>
-          <span className="competition-kicker">Pendaftaran publik</span>
-          <h2>Kesempatan berinovasi untuk Sulawesi Tengah.</h2>
+          <p className="wiz-kicker">
+            <Trophy size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Pendaftaran Lomba</span>
+          </p>
+          <h1>Pendaftaran Lomba</h1>
+          <p className="tenun-list-head-desc">Pilih lomba yang sesuai, periksa Juknis, lalu kirim data pendaftaran Anda.</p>
         </div>
-        <p>Periksa jenis peserta, periode, dan Juknis sebelum mengirim data pendaftaran.</p>
+        <span className="competition-head-badge">{pagination.total} lomba</span>
       </div>
+    </div>
+
+    <div className="competition-container">
       <ol className="competition-steps" aria-label="Tahapan pendaftaran lomba">
         <li><Megaphone size={20} aria-hidden="true" /><span><strong>Pilih lomba</strong><small>Sesuaikan kategori dengan peserta.</small></span></li>
         <li><ClipboardCheck size={20} aria-hidden="true" /><span><strong>Baca Juknis</strong><small>Periksa ketentuan dan periode lomba.</small></span></li>
@@ -144,7 +156,7 @@ function CompetitionRegistrationPage() {
 
       <section className="competition-registration-panel" ref={formRef} aria-labelledby="competition-registration-title">
         <header>
-          <span>Formulir publik</span>
+          <span className="competition-kicker">Formulir publik</span>
           <h2 id="competition-registration-title">Daftar sebagai peserta</h2>
           <p>Lengkapi data pendaftaran dengan benar sebelum mengirim.</p>
         </header>
@@ -203,7 +215,7 @@ function CompetitionRegistrationPage() {
       </section>
 
       <div className="competition-list-heading">
-        <span>Informasi lomba</span>
+        <span className="competition-kicker">Informasi lomba</span>
         <h2>Daftar lomba tersedia</h2>
       </div>
       {error ? <div className="competition-empty" role="alert"><strong>Informasi belum tersedia</strong><p>{error}</p></div>

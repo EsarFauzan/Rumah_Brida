@@ -394,7 +394,7 @@ function InnovationForm({ innovationId }) {
                 )}
 
                 {stepIndex === 1 && (
-                  <div className="inovasi-grid2">
+                  <div className="inovasi-grid2 is-wide-last">
                     <label className="inovasi-field"><span className="field-label">Bentuk Inovasi Daerah<FieldRequirement required={true} /></span>
                       <div className="inovasi-input-wrap">
                         <IconLayers className="inovasi-icon" strokeWidth={1.8} aria-hidden="true" />
@@ -496,7 +496,7 @@ function InnovationForm({ innovationId }) {
                 )}
 
                 {stepIndex === 2 && (
-                  <div className="inovasi-grid2 wiz-timeline">
+                  <div className="inovasi-grid2 wiz-timeline is-wide-last">
                     <label className="inovasi-field"><span className="field-label">Tanggal Uji Coba<FieldRequirement required={false} /></span>
                       <div className="inovasi-input-wrap">
                         <CalendarDays className="inovasi-icon" strokeWidth={1.8} aria-hidden="true" />
