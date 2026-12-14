@@ -728,8 +728,13 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 .research-success-toast { position: fixed; z-index: 1200; top: calc(var(--header-height) + 14px); right: 24px; display: flex; max-width: min(440px, calc(100vw - 32px)); align-items: center; gap: 10px; padding: 14px 18px; color: var(--success); background: var(--success-bg); border: 1px solid var(--success-line); border-radius: 8px; box-shadow: var(--shadow-floating); font-size: 13px; font-weight: 700; animation: research-toast-in 180ms ease-out both; }
 .research-success-toast svg { flex: none; }
 @keyframes research-toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-.research-results-loading { display: grid; gap: 1px; overflow: hidden; background: var(--border-soft); border: 1px solid var(--border-strong); border-radius: 12px; }
-.research-results-loading span { height: 68px; background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border-soft) 37%, var(--surface-hover) 63%); background-size: 400% 100%; animation: research-results-shimmer 1.4s ease infinite; }
+/* Skeleton berupa tiga baris terpisah agar tidak terbaca sebagai satu kotak kosong. */
+.research-results-loading { display: grid; gap: 10px; overflow: visible; padding: 0; background: transparent; border: 0; border-radius: 0; }
+.research-results-loading span { position: relative; height: 62px; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--surface-hover) 82%, var(--surface)) 25%, color-mix(in srgb, var(--border-strong) 55%, var(--surface)) 37%, color-mix(in srgb, var(--surface-hover) 82%, var(--surface)) 63%); background-size: 400% 100%; animation: research-results-shimmer 1.4s ease infinite; }
+.research-results-loading span::before,
+.research-results-loading span::after { content: ''; position: absolute; left: 18px; border-radius: 999px; background: var(--border-strong); }
+.research-results-loading span::before { top: 19px; width: min(46%, 300px); height: 11px; }
+.research-results-loading span::after { top: 37px; width: min(28%, 190px); height: 8px; opacity: .75; }
 @keyframes research-results-shimmer { from { background-position: 100% 50%; } to { background-position: 0 50%; } }
 .results-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border-strong); }
 .results-header p { margin: 0 0 7px; color: var(--accent-amber); font-size: 11px; font-weight: 800; text-transform: uppercase; }
@@ -2959,6 +2964,8 @@ h1, h2, h3, .modal-target, button, a.primary-button, .account-button, .result-ac
 /* Kartu glass menyambung: toolbar + section tabel di dalam satu glass. */
 .research-results-page-modern.tenun-page .research-results-container,
 .if-page.tenun-page .if-container {
+  /* Lebar sama dengan band `.wiz-head` (1100px) agar tepi kiri-kanan rata. */
+  max-width: 1100px;
   background: color-mix(in srgb, var(--surface) 55%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   backdrop-filter: blur(18px) saturate(1.4);

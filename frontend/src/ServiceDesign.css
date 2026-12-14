@@ -237,8 +237,11 @@ html { scroll-behavior: smooth; }
 .admin-login-submit:hover .admin-login-submit-arrow { transform: translateX(3px); }
 .admin-login-submit-arrow { transition: transform 180ms ease; }
 .admin-login-submit:active { transform: scale(.985); }
-.admin-login-submit:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
-.admin-login-submit:disabled { cursor: wait; opacity: .62; }
+/* Lightswind Button membawa utility `focus-visible:outline-none` + `ring` dan `disabled:opacity-50`
+   yang dimuat setelah file ini (unlayered), jadi state legacy dikalahkan. Selector ber-prefix
+   .admin-login-page menaikkan specificity agar outline fokus dan opacity disabled asli menang. */
+.admin-login-page .admin-login-submit:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 10px 22px color-mix(in srgb, var(--navy) 22%, transparent); }
+.admin-login-page .admin-login-submit:disabled { cursor: wait; opacity: .62; }
 .admin-login-back { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin: 20px auto 0; color: var(--muted); font-size: 12.5px; text-decoration: none; }
 .admin-login-back:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
 .admin-login-back:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
@@ -727,3 +730,345 @@ html { scroll-behavior: smooth; }
 }
 
 [data-theme='dark'] .service-page-meta li svg { color: var(--yellow); }
+
+/* --- Wizard Inovasi: ratakan tahap berisi tiga field ---
+   Field ketiga (Perangkat Daerah / Tanggal Pengembangan) mengisi baris penuh
+   supaya tidak menggantung di kolom kiri, dan panel tidak lagi dipaksa tinggi
+   380px yang menyisakan ruang kosong pada tahap Berkas Pendukung. */
+.inovasi-grid2.is-wide-last > :last-child { grid-column: 1 / -1; }
+.inovasi-wizard .wiz-panel { min-height: 0; }
+
+/* ===== Redesign halaman Lomba (Desember 2026) =====
+   Menyelaraskan Pendaftaran (publik) dan Daftar Lomba (admin) dengan bahasa
+   visual Riset & Inovasi: latar tenun Sulteng, band judul glass di atas, lalu
+   satu kartu glass. Band dan kartu memakai lebar yang sama (1100px) supaya
+   tepinya rata. Semua warna memakai token tema yang sudah ada; tidak ada
+   dependency atau aset baru. */
+
+.competition-page.tenun-page {
+  position: relative;
+  min-height: 100vh;
+  padding-top: 18px;
+  background-color: var(--bg-soft);
+  background-image: var(--tenun-light);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+[data-theme='dark'] .competition-page.tenun-page { background-image: var(--tenun-dark); }
+.competition-page.tenun-page::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--surface) 52%, transparent) 0%,
+    color-mix(in srgb, var(--surface) 30%, transparent) 30%,
+    color-mix(in srgb, var(--surface) 38%, transparent) 100%);
+}
+[data-theme='dark'] .competition-page.tenun-page::before {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, #0d1729 55%, transparent) 0%,
+    color-mix(in srgb, #0d1729 32%, transparent) 30%,
+    color-mix(in srgb, #0d1729 42%, transparent) 100%);
+}
+/* Hanya band dan kartu yang diberi lapisan z-index; modal dirender sebagai
+   anak langsung dan tetap harus memakai position: fixed miliknya. */
+.competition-page.tenun-page > .wiz-head,
+.competition-page.tenun-page > .competition-container {
+  position: relative;
+  z-index: 1;
+}
+.competition-page.tenun-page > .wiz-head {
+  width: min(1100px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* Kartu glass tunggal, selebar band judul agar tepi kiri-kanan rata. */
+.competition-page.tenun-page .competition-container,
+.competition-page.tenun-page .competition-admin-container {
+  width: min(1100px, calc(100% - 48px));
+  margin: 0 auto 56px;
+  padding: 24px 32px 32px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in srgb, #fff 45%, var(--border-soft));
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(16, 42, 78, .14), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+[data-theme='dark'] .competition-page.tenun-page .competition-container,
+[data-theme='dark'] .competition-page.tenun-page .competition-admin-container {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .competition-page.tenun-page .competition-container,
+  .competition-page.tenun-page .competition-admin-container { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .competition-page.tenun-page .competition-container,
+  .competition-page.tenun-page .competition-admin-container {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Badge jumlah lomba di kanan band judul. */
+.competition-head-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 14px;
+  color: var(--accent-amber-ink);
+  background: var(--amber-tint-soft);
+  border: 1px solid var(--amber-line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.competition-page.tenun-page .tenun-list-head-row > .primary-form-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tahapan: tiga tile lembut, bukan band bergaris. */
+.competition-page.tenun-page .competition-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  background: transparent;
+  border: 0;
+}
+.competition-page.tenun-page .competition-steps li {
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 16px 18px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+.competition-page.tenun-page .competition-steps li + li { border-left: 1px solid var(--border-soft); }
+.competition-page.tenun-page .competition-steps li > svg {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  color: var(--accent-amber-ink);
+  background: var(--amber-tint-soft);
+  border: 1px solid var(--amber-line);
+  border-radius: 9px;
+}
+.competition-page.tenun-page .competition-steps strong { font-size: 13.5px; }
+.competition-page.tenun-page .competition-steps small { font-size: 11.5px; }
+
+/* Panel formulir: satu kolom dengan header di atas, mengikuti `.wiz-panel`. */
+.competition-page.tenun-page .competition-registration-panel {
+  display: block;
+  margin: 0 0 30px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.competition-page.tenun-page .competition-registration-panel > header {
+  padding: 22px 26px 2px;
+  border-right: 0;
+}
+.competition-page.tenun-page .competition-registration-panel > header h2 {
+  margin: 6px 0 8px;
+  font-size: 19px;
+}
+.competition-page.tenun-page .competition-registration-panel > header p {
+  max-width: 62ch;
+  font-size: 12.5px;
+}
+.competition-page.tenun-page .competition-registration-panel fieldset { padding: 20px 26px 0; }
+.competition-page.tenun-page .competition-registration-panel fieldset:last-of-type { padding-bottom: 22px; }
+.competition-page.tenun-page .competition-registration-panel fieldset + fieldset { border-top: 1px solid var(--border-soft); }
+.competition-page.tenun-page .competition-registration-panel legend { margin-bottom: 14px; font-size: 13px; }
+.competition-page.tenun-page .competition-registration-fields { gap: 18px 16px; }
+.competition-page.tenun-page .competition-registration-fields :is(input, textarea, select) {
+  min-height: 44px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.competition-page.tenun-page .competition-registration-panel form > footer {
+  padding: 16px 26px;
+  background: color-mix(in srgb, var(--bg-soft) 70%, var(--surface));
+  border-top: 1px solid var(--border-soft);
+}
+
+/* Judul bagian daftar lomba dipisahkan garis halus dari formulir. */
+.competition-page.tenun-page .competition-list-heading {
+  margin: 0 0 16px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-soft);
+}
+.competition-page.tenun-page .competition-list-heading h2 { font-size: 20px; }
+
+/* Kartu lomba publik. */
+.competition-page.tenun-page .competition-public-grid > article {
+  border-color: var(--border-soft);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-radius: 12px;
+}
+.competition-page.tenun-page .competition-public-grid > article:hover {
+  border-color: var(--action-border);
+  box-shadow: var(--shadow-sm);
+}
+.competition-page.tenun-page .competition-status { border-radius: 999px; padding-inline: 10px; }
+.competition-page.tenun-page .competition-public-grid article > footer { border-top-color: var(--border-soft); }
+.competition-page.tenun-page .competition-empty {
+  min-height: 200px;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  border-color: var(--border-soft);
+  border-radius: 12px;
+}
+.competition-page.tenun-page .competition-public-loading span {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-color: var(--border-soft);
+  border-radius: 12px;
+}
+
+/* Workspace admin. */
+.competition-page.tenun-page .competition-admin-stats {
+  gap: 12px;
+  margin-bottom: 20px;
+  background: transparent;
+  border: 0;
+}
+.competition-page.tenun-page .competition-admin-stats span {
+  padding: 14px 18px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+}
+.competition-page.tenun-page .competition-admin-stats span + span { border-left: 1px solid var(--border-soft); }
+.competition-page.tenun-page .competition-admin-stats strong { font-size: 24px; }
+.competition-page.tenun-page .competition-container > .form-feedback { margin: 0 0 18px; border-radius: 10px; }
+.competition-page.tenun-page .competition-admin-layout { gap: 20px; }
+.competition-page.tenun-page .competition-editor,
+.competition-page.tenun-page .competition-list-panel {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-color: var(--border-soft);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.competition-page.tenun-page .competition-editor { top: 92px; }
+.competition-page.tenun-page .competition-editor-heading,
+.competition-page.tenun-page .competition-list-panel > header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.competition-page.tenun-page .competition-fields :is(input, textarea, select) { border-radius: 8px; }
+.competition-page.tenun-page .competition-guideline > div {
+  background: var(--bg-soft);
+  border-radius: 9px;
+}
+.competition-page.tenun-page .competition-editor > footer {
+  background: color-mix(in srgb, var(--bg-soft) 70%, var(--surface));
+  border-top-color: var(--border-soft);
+}
+
+/* Tombol aksi footer formulir (Kirim Pendaftaran, Simpan Lomba/Perubahan).
+   Aturan ukuran di App.css terikat `.form-actions`, sehingga di footer Lomba
+   tombol hanya mewarisi warna: tampil 25px dengan padding 1px 6px. Samakan
+   dengan tombol wizard (44px, radius 8px) tanpa mengubah komponen bersama. */
+.competition-page.tenun-page .competition-registration-panel form > footer button,
+.competition-page.tenun-page .competition-editor > footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+.competition-page.tenun-page .competition-registration-panel form > footer button svg,
+.competition-page.tenun-page .competition-editor > footer button svg { flex: none; }
+.competition-page.tenun-page .competition-registration-panel form > footer .primary-form-button:hover:not(:disabled),
+.competition-page.tenun-page .competition-editor > footer .primary-form-button:hover:not(:disabled) {
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
+}
+.competition-page.tenun-page .competition-editor > footer .secondary-form-button:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--input-border-strong);
+}
+.competition-page.tenun-page .competition-registration-panel form > footer button:focus-visible,
+.competition-page.tenun-page .competition-editor > footer button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.competition-page.tenun-page .competition-registration-panel form > footer button:disabled,
+.competition-page.tenun-page .competition-editor > footer button:disabled {
+  opacity: .62;
+  cursor: not-allowed;
+}
+.competition-page.tenun-page .competition-toolbar > label,
+.competition-page.tenun-page .competition-toolbar select { border-radius: 8px; }
+.competition-page.tenun-page .competition-admin-list,
+.competition-page.tenun-page .competition-admin-list article + article,
+.competition-page.tenun-page .competition-list-state,
+.competition-page.tenun-page .competition-list-panel .pagination { border-color: var(--border-soft); }
+
+/* Keterbacaan meta: ukuran lama 9-10px terlalu kecil di atas kartu glass. */
+.competition-page.tenun-page .competition-registration-fields label { font-size: 12px; }
+.competition-page.tenun-page .competition-public-grid article > header small { font-size: 10.5px; }
+.competition-page.tenun-page .competition-type { font-size: 10.5px; }
+.competition-page.tenun-page .competition-status { font-size: 10px; }
+.competition-page.tenun-page .competition-public-grid p { font-size: 12.5px; }
+.competition-page.tenun-page .competition-public-grid footer span span strong { font-size: 10.5px; }
+.competition-page.tenun-page .competition-item-main > small { font-size: 11px; }
+.competition-page.tenun-page .competition-item-main > div { font-size: 10.5px; }
+
+@media (max-width: 760px) {
+  .competition-page.tenun-page { padding-top: 14px; background-attachment: scroll; }
+  .competition-page.tenun-page > .wiz-head { width: auto; margin: 0 12px 12px; }
+  .competition-page.tenun-page .competition-container,
+  .competition-page.tenun-page .competition-admin-container {
+    width: auto;
+    margin: 0 12px 40px;
+    padding: 18px 16px 24px;
+    border-radius: 10px;
+  }
+  .competition-page.tenun-page .competition-steps { grid-template-columns: 1fr; gap: 8px; }
+  .competition-page.tenun-page .competition-registration-panel { margin-bottom: 24px; }
+  .competition-page.tenun-page .competition-registration-panel > header { padding: 18px 16px 0; }
+  .competition-page.tenun-page .competition-registration-panel fieldset { padding: 18px 16px 0; }
+  .competition-page.tenun-page .competition-registration-panel fieldset:last-of-type { padding-bottom: 18px; }
+  .competition-page.tenun-page .competition-registration-panel form > footer { padding: 14px 16px; }
+  .competition-page.tenun-page .competition-admin-stats { grid-template-columns: 1fr; gap: 8px; }
+  .competition-page.tenun-page .competition-admin-stats span + span { border-left: 1px solid var(--border-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .competition-page.tenun-page .competition-public-grid > article { transition: none; }
+  .competition-page.tenun-page .competition-public-grid > article:hover { transform: none; }
+  .competition-page.tenun-page .competition-list-loading span,
+  .competition-page.tenun-page .competition-public-loading span { animation: none; }
+}

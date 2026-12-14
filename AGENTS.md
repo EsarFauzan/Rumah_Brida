@@ -1120,6 +1120,86 @@ dari `--surface`, tanpa layout shift, reduced-motion 1ms, mobile 390px: glass
 ke 85%; jalankan ulang audit CDP bila kadar glass diubah lagi. Skrip uji
 tersebut sementara dan sudah dihapus, bukan bagian repo.
 
+### Desain halaman Lomba (Pendaftaran & Daftar Lomba)
+
+Kedua halaman Lomba memakai bahasa visual yang sama dengan Riset dan Inovasi:
+latar tenun Sulawesi Tengah, band judul glass, lalu satu kartu glass.
+
+- `CompetitionRegistrationPage.jsx` (`/lomba/pendaftaran`) dan
+  `AdminCompetitionsPage.jsx` (`/admin/lomba`) memakai `className="competition-page tenun-page"`
+  dengan custom property inline `--tenun-light`/`--tenun-dark` dari
+  `tenun-sulteng-light.jpg`/`tenun-sulteng-dark.jpg`.
+- Header memakai pola `.wiz-head.tenun-list-head` (breadcrumb `.wiz-breadcrumb`,
+  kicker `.wiz-kicker`, `h1`, `.tenun-list-head-desc`). Pengunjung melihat badge
+  jumlah lomba `.competition-head-badge`; admin melihat tombol `Lomba Baru`
+  berkelas `.primary-form-link` di sisi kanan band.
+- Isi dibungkus `.competition-container` yang diberi gaya kartu glass.
+  **Band dan kartu sengaja memakai lebar yang sama** (`min(1100px, calc(100% - 48px))`)
+  supaya tepi kiri-kanan rata; jangan mengubah salah satunya tanpa yang lain.
+  Di mobile keduanya memakai gutter 12px.
+- Tahapan pendaftaran tampil sebagai tiga tile lembut, panel formulir menjadi
+  satu kolom dengan header di atas (kicker + `h2` + deskripsi), dan kartu lomba
+  memakai `.competition-public-grid` dengan radius 12px. Halaman admin
+  mempertahankan workspace dua kolom (editor + daftar) di dalam kartu glass.
+- Seluruh gaya baru berada di blok "Redesign halaman Lomba" pada akhir
+  `frontend/src/ServiceDesign.css`. Warna memakai token tema yang sudah ada;
+  tidak ada dependency, font, atau aset baru.
+- Tombol aksi footer (`Kirim Pendaftaran`, `Reset`, `Simpan Lomba`/`Simpan
+  Perubahan`) **wajib punya aturan ukuran sendiri** di blok itu: `min-height:
+  44px`, `padding: 0 18px`, radius 8px, font display 13px. Alasannya, ukuran
+  tombol di `App.css` terikat selektor `.form-actions` (dan `.wiz-footer` untuk
+  wizard), sehingga tombol di footer Lomba hanya mewarisi warna dan tampil
+  25px dengan padding `1px 6px`. Jangan menghapus aturan itu tanpa memeriksa
+  kembali kedua halaman di 1440px dan 390px.
+- Verifikasi tombol footer (Desember 2026): `npm run lint` bersih, `npm run
+  build` sukses, 68 test lulus; audit CDP menunjukkan tinggi 44px, padding
+  `0 18px`, radius 8px, font 13px di 1440px, 1024px, dan 390px, tanpa overflow
+  horizontal. Tombol publik yang nonaktif (belum memilih lomba) tampil dengan
+  `opacity: .62`; ini state disabled yang disengaja.
+- **Jangan memakai selektor `.competition-page.tenun-page > *` untuk z-index.**
+  `ConfirmModal` dirender inline sebagai anak langsung halaman, sehingga
+  `position: relative` akan mengalahkan `position: fixed` milik `.modal-overlay`.
+  Hanya `.wiz-head` dan `.competition-container` yang diberi `position: relative`
+  + `z-index: 1`.
+- Verifikasi: `npm run lint` bersih, `npm run build` sukses, `npm test` 67 test
+  lulus. Audit CDP pada 1440px dan 390px menunjukkan band dan kartu sama lebar
+  (1100px dan 366px), tanpa overflow horizontal, serta tampilan light/dark dan
+  mobile sudah diperiksa. Skrip audit sementara sudah dihapus.
+
+### Penyelarasan band & kartu, tahap Inovasi, dan skeleton draft
+
+Tiga perbaikan visual lanjutan (Desember 2026), tanpa perubahan API:
+
+- **Band dan kartu daftar memakai 1100px yang sama** di Hasil Riset
+  (`.research-results-container`), Inovasi (`.if-container`), Info Publik
+  (`.public-info-container`), dan Lomba (`.competition-container`). Aturan
+  `max-width: 1100px` untuk dua container pertama ada di blok tenun `App.css`
+  (`.research-results-page-modern.tenun-page .research-results-container` dan
+  `.if-page.tenun-page .if-container`). Jangan mengembalikannya ke 1180px dari
+  `.site-shell :is(...)`: selisih 80px itu membuat tepi kartu lebih lebar dari
+  band judul. Info Publik sudah 1100px lewat selektor tiga kelas, dan Lomba
+  memakai `min(1100px, calc(100% - 48px))`. Periksa keempat halaman bila lebar
+  salah satunya diubah.
+- **Wizard Inovasi**: tahap `Bentuk Inovasi` dan `Timeline` memakai grid
+  `inovasi-grid2 is-wide-last`, sehingga field ketiga (Perangkat Daerah /
+  Tanggal Pengembangan) mengisi baris penuh (`grid-column: 1 / -1`) dan tidak
+  menggantung di kolom kiri. Panel wizard tidak lagi dipaksa
+  `min-height: 380px` (`min-height: 0` di ServiceDesign.css), jadi tahap
+  Berkas Pendukung tidak menyisakan ruang kosong besar. Kedua aturan berada di
+  blok "Wizard Inovasi" pada `ServiceDesign.css`.
+- **Skeleton `ResearchResultsPage`** (draft dan tabel submitted) kini tiga
+  baris terpisah: gap 10px, border `--border-soft`, radius 10px, dua bar teks
+  semu (`::before`/`::after`) dengan warna `--border-strong`, dan shimmer dari
+  campuran `--surface-hover`/`--border-strong` supaya terlihat di light dan
+  dark. Markup tetap `<span>`; jangan mengembalikan `gap: 1px` + latar
+  `--border-soft` yang membuat tiga baris terbaca sebagai satu kotak kosong.
+- Verifikasi: `npm run lint` bersih, `npm run build` sukses, `npm test` 68 test
+  lulus (assertion `is-wide-last` baru di `tests/inovasi-wizard.test.mjs`).
+  Audit CDP: band/kartu 1100px di Hasil Riset, Inovasi, Info Publik, dan Lomba
+  pada 1440px; tahap 2 dan 4 wizard Inovasi lebih rapat tanpa baris kosong;
+  skeleton tampil sebagai tiga baris; dark mode dan 390px tanpa overflow.
+  Skrip audit sementara dihapus, bukan bagian repo.
+
 ### Dialog konfirmasi hapus
 
 Seluruh logika dialog (fokus trap, scroll lock, klik overlay, Escape) tinggal
@@ -1270,6 +1350,21 @@ Keputusan yang harus dipertahankan:
   `font-medium`). Karena itu `LoginPage.jsx` menimpanya lewat `className`
   (`rounded-[8px] font-[750] text-[13.5px]`) dan `cn()`/`tailwind-merge` yang
   membuang konflik. Jangan hapus penimpaan itu tanpa memeriksa rupa tombol.
+- **Kelas dasar `Button` juga membawa state (`focus-visible:outline-none`,
+  `focus-visible:ring-2`, `disabled:opacity-50`).** Karena utility-nya unlayered
+  dan specificity-nya seri dengan `.admin-login-submit:focus-visible` /
+  `:disabled` di `ServiceDesign.css`, state legacy kalah: outline kuning mati,
+  cincin fokus jadi ring bawaan (hitam terang 21:1 di mode terang, tetapi
+  `#333` di atas kartu `#131c2c` hanya **1,35:1** di mode gelap sehingga nyaris
+  tak terlihat), dan opacity disabled jadi `0.5`. Perbaikan yang dipakai:
+  selector `.admin-login-page .admin-login-submit:focus-visible` dan
+  `:disabled` (specificity lebih tinggi) dengan `outline: 2px solid
+  var(--focus-ring)` + `box-shadow` shadow tombol, sehingga cincin fokus
+  terukur **5,83:1** (terang) dan **6,20:1** (gelap) terhadap kartu. Jangan
+  kembalikan ke `var(--yellow)`: kuning di atas kartu putih hanya 1,58:1 dan
+  gagal ambang grafis 3:1. Verifikasi state hover/focus-visible/disabled pada
+  1440×900 dan 390×844: hover tetap `--btn-primary-hover` + panah bergeser 3px,
+  teks 10,74–13,98:1, disabled `opacity: .62`, tinggi 46px, tanpa overflow.
 
 Keterbatasan yang sudah diketahui:
 

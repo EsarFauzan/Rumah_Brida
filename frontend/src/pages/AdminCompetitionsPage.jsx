@@ -1,10 +1,11 @@
-import { CalendarDays, Edit3, FileText, Plus, RotateCcw, Search, Trash2, Upload, X } from 'lucide-react'
+import { CalendarDays, ChevronRight, Edit3, FileText, Plus, RotateCcw, Search, Trash2, Trophy, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import tenunSultengLight from '../assets/image/tenun-sulteng-light.jpg'
+import tenunSultengDark from '../assets/image/tenun-sulteng-dark.jpg'
 import DeleteCompetitionModal from '../components/DeleteCompetitionModal'
 import FieldRequirement from '../components/FieldRequirement'
 import FilterSummary from '../components/FilterSummary'
 import Pagination from '../components/Pagination'
-import ServicePageHeader from '../components/ServicePageHeader'
 import useAuth from '../hooks/useAuth'
 import api from '../services/api'
 
@@ -134,15 +135,35 @@ function AdminCompetitionsPage() {
     }
   }
 
-  return <section className="competition-page competition-admin-page">
-    <ServicePageHeader
-      section="Admin"
-      title="Daftar Lomba"
-      description="Kelola periode, sasaran peserta, status, dan Juknis lomba."
-      total={counts.total}
-      totalLabel="lomba"
-      action={<button className="primary-form-button competition-new-button" type="button" onClick={() => { resetForm(); formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}><Plus size={16} aria-hidden="true" /> Lomba Baru</button>}
-    />
+  return <section
+    className="competition-page competition-admin-page tenun-page"
+    style={{
+      '--tenun-light': `url(${tenunSultengLight})`,
+      '--tenun-dark': `url(${tenunSultengDark})`,
+    }}
+  >
+    <div className="wiz-head tenun-list-head">
+      <nav className="wiz-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <ChevronRight size={13} aria-hidden="true" />
+        <span>Admin</span>
+        <ChevronRight size={13} aria-hidden="true" />
+        <span>Lomba</span>
+      </nav>
+      <div className="tenun-list-head-row">
+        <div>
+          <p className="wiz-kicker">
+            <Trophy size={14} strokeWidth={2} aria-hidden="true" />
+            <span>Daftar Lomba</span>
+          </p>
+          <h1>Daftar Lomba</h1>
+          <p className="tenun-list-head-desc">Kelola periode, sasaran peserta, status, dan Juknis lomba.</p>
+        </div>
+        <button className="primary-form-link competition-new-button" type="button" onClick={() => { resetForm(); formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>
+          <Plus size={16} aria-hidden="true" /> Lomba Baru
+        </button>
+      </div>
+    </div>
 
     <div className="competition-container competition-admin-container">
       <div className="competition-admin-stats" aria-label="Ringkasan lomba">
